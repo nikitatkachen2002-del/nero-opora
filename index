@@ -1,0 +1,3203 @@
+<!DOCTYPE html>
+<html lang="uk" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>НЕЙРО-ОПОРА UA — Платформа саморегуляції та реабілітації</title>
+  <!-- Telegram Mini App SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              950: '#081024',
+              900: '#0F1A36',
+              800: '#16254A',
+              700: '#1F3363',
+            },
+            sky: {
+              400: '#38BDF8',
+              500: '#0EA5E9',
+            },
+            wheat: {
+              300: '#FDE047',
+              400: '#FACC15',
+              500: '#EAB308',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #081024;
+      color: #F8FAFC;
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      /* Делікатний геометричний мікро-орнамент вишиванки */
+      background-image:
+        radial-gradient(circle at 12% 6%, rgba(56, 189, 248, 0.11) 0%, transparent 45%),
+        radial-gradient(circle at 88% 92%, rgba(250, 204, 21, 0.08) 0%, transparent 45%),
+        url("data:image/svg+xml,%3Csvg width='52' height='52' viewBox='0 0 52 52' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%2338bdf8' stroke-opacity='0.045' stroke-width='1'%3E%3Cpath d='M26 4 L30 8 L26 12 L22 8 Z'/%3E%3Cpath d='M26 40 L30 44 L26 48 L22 44 Z'/%3E%3Cpath d='M4 26 L8 22 L12 26 L8 30 Z'/%3E%3Cpath d='M40 26 L44 22 L48 26 L44 30 Z'/%3E%3Cpath d='M26 19 L33 26 L26 33 L19 26 Z' stroke='%23facc15' stroke-opacity='0.055'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .ua-top-ribbon {
+      height: 3px;
+      background: linear-gradient(90deg, #0EA5E9 0%, #38BDF8 50%, #FACC15 50.1%, #EAB308 100%);
+    }
+
+    /* Кастомні повзунки для зручного керування пальцем на iPhone */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 7px;
+      border-radius: 999px;
+      background: #1F3363;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #38BDF8;
+      border: 2px solid #081024;
+      margin-top: -6.5px;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
+      transition: transform 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:active {
+      transform: scale(1.18);
+    }
+
+    #masterVolSlider::-webkit-slider-thumb {
+      background: #FACC15;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.65);
+    }
+
+    .breath-circle {
+      transition: transform 0.2s linear, box-shadow 0.35s ease;
+      will-change: transform;
+    }
+
+    .body-zone {
+      fill: #16254A;
+      stroke: #3B60A8;
+      stroke-width: 1.5;
+      cursor: pointer;
+      transition: fill 0.2s ease, stroke 0.2s ease;
+    }
+    .body-zone:hover {
+      fill: #1F3363;
+    }
+    .body-zone.active-zone {
+      fill: rgba(56, 189, 248, 0.32);
+      stroke: #FACC15;
+      stroke-width: 2.5;
+    }
+
+    .glass-bar {
+      background: rgba(8, 16, 36, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #081024;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1F3363;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-navy-950 text-slate-100 pb-40">
+
+  <!-- Синьо-золота лінія -->
+  <div class="ua-top-ribbon w-full sticky top-0 z-40"></div>
+
+  <!-- ===================================================================== -->
+  <!-- ВЕРХНЯ ПАНЕЛЬ (HEADER) З ЕМБЛЕМОЮ У ВЕРХНЬОМУ ЛІВОМУ КУТІ            -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-[3px] z-30 glass-bar border-b border-navy-700 px-3 py-2.5 sm:px-5 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <!-- Чіткий 40x40px векторний щит-емблема (Тризуб + Нейро-хвиля + Долоні + Нейромережа) -->
+      <div class="w-10 h-10 rounded-xl bg-navy-900 border border-wheat-400/55 flex items-center justify-center shrink-0 shadow-[0_0_16px_rgba(250,204,21,0.22)]">
+        <svg class="w-8 h-8" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="НЕЙРО-ОПОРА UA">
+          <defs>
+            <linearGradient id="oporaGold" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FDE047"/>
+              <stop offset="50%" stop-color="#FACC15"/>
+              <stop offset="100%" stop-color="#D97706"/>
+            </linearGradient>
+          </defs>
+          <!-- Щит-основа -->
+          <path d="M32 4L54 12V30C54 44.5 44.5 55.2 32 60C19.5 55.2 10 44.5 10 30V12L32 4Z" fill="#081024" stroke="url(#oporaGold)" stroke-width="1.6" stroke-opacity="0.65"/>
+          <!-- Золотий Тризуб зверху -->
+          <path d="M32 9V24.5M25 13.5V19.8C25 22 28 23.2 32 23.2C36 23.2 39 22 39 19.8V13.5M28.2 17L32 14L35.8 17" stroke="url(#oporaGold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Нейронні вузли зліва і справа -->
+          <path d="M22 15L14.5 21L13.5 29.5L19.5 27.5L23.5 22.5M42 15L49.5 21L50.5 29.5L44.5 27.5L40.5 22.5" stroke="#38BDF8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+          <circle cx="22" cy="15" r="1.7" fill="#FDE047"/>
+          <circle cx="14.5" cy="21" r="1.7" fill="#38BDF8"/>
+          <circle cx="42" cy="15" r="1.7" fill="#FDE047"/>
+          <circle cx="49.5" cy="21" r="1.7" fill="#38BDF8"/>
+          <!-- Центральна нейро / ЕКГ хвиля -->
+          <path d="M20 34.5H26L28.5 29.5L32 39.5L35.2 31.5L37.5 34.5H44" stroke="#FDE047" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Підтримуючі долоні та сплетіння знизу -->
+          <path d="M15.5 34C14.5 40 16.8 46.5 23 50.5L30.5 55M48.5 34C49.5 40 47.2 46.5 41 50.5L33.5 55" stroke="url(#oporaGold)" stroke-width="2" stroke-linecap="round"/>
+          <path d="M20 37.5C19.8 41.8 22 45.5 27 48.5L34.5 53.5M44 37.5C44.2 41.8 42 45.5 37 48.5L29.5 53.5" stroke="url(#oporaGold)" stroke-width="1.5" stroke-linecap="round" opacity="0.85"/>
+        </svg>
+      </div>
+
+      <div class="min-w-0">
+        <div class="flex items-center gap-1.5">
+          <h1 class="font-extrabold text-xs sm:text-sm tracking-wide text-white truncate">НЕЙРО-ОПОРА</h1>
+          <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-gradient-to-r from-sky-500/25 to-wheat-400/25 text-wheat-300 border border-wheat-400/35 shrink-0">UA</span>
+        </div>
+        <p id="headerSub" class="text-[10px] sm:text-[11px] text-slate-400 truncate">Центр саморегуляції та реабілітації</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <!-- Перемикач мов строго UA | EN -->
+      <button type="button" id="btnLangSwitch" class="px-2.5 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-sky-400/40 text-xs font-mono font-bold text-sky-300 flex items-center gap-1 transition">
+        <span id="langFlag">🇺🇦</span>
+        <span id="langCode">UA</span>
+      </button>
+
+      <!-- Швидкий перехід до Картки -->
+      <button type="button" id="btnHeaderCard" class="px-2.5 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-200 text-xs font-semibold flex items-center gap-1 transition">
+        <span>🪪</span>
+        <span id="headerCardText" class="hidden sm:inline">Картка</span>
+        <span id="headerLogBadge" class="px-1.5 py-0.2 rounded-full bg-wheat-400/20 text-wheat-300 font-mono text-[10px]">0</span>
+      </button>
+
+      <!-- Кнопка екстреної допомоги -->
+      <button type="button" id="btnOpenCrisis" class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/45 text-rose-200 text-xs font-bold flex items-center gap-1 transition" title="Екстрена підтримка">
+        <span>🆘</span>
+        <span class="hidden sm:inline font-mono">15-45</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Інформаційна плашка Особистої Картки -->
+  <div class="max-w-3xl w-full mx-auto px-3.5 pt-3">
+    <div id="topCardBanner" class="cursor-pointer bg-navy-900/90 hover:bg-navy-800 border border-navy-700 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 transition">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-sky-500/25 to-wheat-400/20 border border-sky-400/35 flex items-center justify-center text-sm shrink-0">
+          📋
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span id="bannerCallsign" class="text-xs font-bold text-white truncate">Особиста картка не заповнена</span>
+            <span id="bannerStatusTag" class="hidden text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-400/30 shrink-0"></span>
+          </div>
+          <p id="bannerDetails" class="text-[11px] text-slate-400 truncate">Натисніть, щоб заповнити анкету та вести журнал для лікаря</p>
+        </div>
+      </div>
+      <span id="bannerOpenText" class="text-xs font-bold text-wheat-300 shrink-0">Відкрити →</span>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ОСНОВНИЙ КОНТЕНТ (4 ВКЛАДКИ)                                          -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-3.5 py-3.5 space-y-4">
+
+    <!-- =================================================================== -->
+    <!-- ВКЛАДКА 1: SOS СТАБІЛІЗАЦІЯ (ДИХАННЯ, EMDR, 5-4-3-2-1)              -->
+    <!-- =================================================================== -->
+    <section id="tab-sos" class="space-y-4">
+
+      <!-- 1.1 Дихальний метроном -->
+      <div class="bg-navy-900 border border-navy-700 rounded-2xl p-4 sm:p-5 shadow-xl">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <span class="text-sky-400">🫁</span> <span data-i18n="breath_title">Дихальна стабілізація</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5" data-i18n="breath_sub">Зниження пульсу та активація блукаючого нерва за 2–3 хвилини</p>
+          </div>
+          <button type="button" id="btnBreathSoundToggle" class="px-2.5 py-1.5 rounded-xl bg-navy-800 border border-navy-700 text-xs text-sky-300 font-semibold shrink-0">
+            🔔 Звук: ВКЛ
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4">
+          <button type="button" data-breath-preset="sigh" class="breath-preset-btn p-2.5 rounded-xl border-2 border-sky-400 bg-sky-500/15 text-left transition">
+            <div class="text-xs font-bold text-white" data-i18n="preset_sigh_t">Фізіологічний зітх</div>
+            <div class="text-[11px] text-slate-300 mt-0.5" data-i18n="preset_sigh_d">4с вдих + 2с довдих + 6с видих</div>
+          </button>
+          <button type="button" data-breath-preset="box" class="breath-preset-btn p-2.5 rounded-xl border border-navy-700 bg-navy-800 hover:bg-navy-700 text-left transition">
+            <div class="text-xs font-bold text-white" data-i18n="preset_box_t">Квадрат 4-4-4-4</div>
+            <div class="text-[11px] text-slate-400 mt-0.5" data-i18n="preset_box_d">Гостра тривога, фокус та контроль</div>
+          </button>
+          <button type="button" data-breath-preset="sleep" class="breath-preset-btn p-2.5 rounded-xl border border-navy-700 bg-navy-800 hover:bg-navy-700 text-left transition">
+            <div class="text-xs font-bold text-white" data-i18n="preset_sleep_t">Гальмування 4-7-8</div>
+            <div class="text-[11px] text-slate-400 mt-0.5" data-i18n="preset_sleep_d">Зняття гіпертонусу перед сном</div>
+          </button>
+        </div>
+
+        <div class="flex flex-col items-center justify-center py-6 bg-navy-950/90 rounded-2xl border border-navy-700">
+          <div class="relative w-44 h-44 flex items-center justify-center">
+            <div class="absolute inset-0 rounded-full border border-dashed border-slate-700"></div>
+            <div id="breathCircle" class="breath-circle w-24 h-24 rounded-full bg-gradient-to-br from-sky-400/35 via-sky-500/20 to-wheat-400/30 border-2 border-sky-400 flex flex-col items-center justify-center shadow-lg shadow-sky-500/25">
+              <span id="breathPhaseLabel" class="text-sm font-bold text-white text-center px-2">Готовий</span>
+              <span id="breathSecondsLabel" class="text-xs font-mono text-wheat-300 mt-0.5">0.0 с</span>
+            </div>
+          </div>
+
+          <div class="mt-4 flex items-center gap-3">
+            <button type="button" id="btnBreathStartStop" class="px-6 py-3 rounded-xl bg-gradient-to-r from-sky-400 to-sky-500 hover:from-sky-300 hover:to-sky-400 text-navy-950 font-extrabold text-sm shadow-lg shadow-sky-500/25 transition">
+              ▶ Почати дихання
+            </button>
+            <div class="text-xs font-mono text-slate-300 bg-navy-800 px-3 py-2.5 rounded-xl border border-navy-700">
+              <span data-i18n="cycles_lbl">Циклів:</span> <strong id="breathCyclesVal" class="text-wheat-300">0</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.2 EMDR / ДПДГ Білатеральний стимулятор -->
+      <div class="bg-navy-900 border border-navy-700 rounded-2xl p-4 sm:p-5 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <span class="text-wheat-400">👁</span> <span data-i18n="emdr_title">EMDR / ДПДГ-стабілізатор</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5" data-i18n="emdr_sub">Білатеральна стимуляція для зниження гострого стресу та флешбеків</p>
+          </div>
+          <span class="text-[11px] font-mono px-2 py-1 rounded-lg bg-navy-800 border border-navy-700 text-sky-300" data-i18n="emdr_hint">
+            🎧 Стерео L/R + Вібро
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+          <div class="bg-navy-800 border border-navy-700 rounded-xl p-3">
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="text-slate-300" data-i18n="sud_before">Дистрес ДО (SUD):</span>
+              <strong id="sudBeforeVal" class="font-mono text-wheat-300">7 / 10</strong>
+            </div>
+            <input type="range" id="sudBeforeSlider" min="0" max="10" value="7" class="w-full" />
+          </div>
+          <div class="bg-navy-800 border border-navy-700 rounded-xl p-3">
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="text-slate-300" data-i18n="sud_after">Дистрес ПІСЛЯ (SUD):</span>
+              <strong id="sudAfterVal" class="font-mono text-sky-300">4 / 10</strong>
+            </div>
+            <input type="range" id="sudAfterSlider" min="0" max="10" value="4" class="w-full" />
+          </div>
+        </div>
+
+        <div class="relative h-16 bg-navy-950 rounded-2xl border border-navy-700 overflow-hidden flex items-center px-4 mb-3">
+          <div class="w-full h-0.5 bg-navy-700"></div>
+          <div id="emdrDot" class="absolute left-6 w-8 h-8 rounded-full bg-gradient-to-r from-wheat-400 to-sky-400 shadow-lg shadow-wheat-400/50 border-2 border-white"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3 text-xs">
+          <div class="bg-navy-800 px-3 py-2 rounded-xl border border-navy-700 flex items-center justify-between gap-2">
+            <span class="text-slate-400" data-i18n="emdr_speed">Швидкість:</span>
+            <input type="range" id="emdrSpeedSlider" min="0.6" max="1.8" step="0.1" value="1.1" class="flex-1" />
+            <span id="emdrSpeedLabel" class="font-mono text-sky-300 w-12 text-right">1.1 Hz</span>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" id="btnEmdrAudio" class="flex-1 py-2 px-2.5 rounded-xl bg-navy-800 border border-sky-400/40 text-sky-300 font-semibold">
+              🔊 L/R: ВКЛ
+            </button>
+            <button type="button" id="btnEmdrVibro" class="flex-1 py-2 px-2.5 rounded-xl bg-navy-800 border border-navy-700 text-slate-300 font-semibold">
+              📳 Вібро: ВКЛ
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" id="btnEmdrStartStop" class="flex-1 py-3 rounded-xl bg-wheat-400 hover:bg-wheat-300 text-navy-950 font-extrabold text-sm transition">
+            ▶ Запустити сет (30 сек)
+          </button>
+          <button type="button" id="btnEmdrLogManual" class="px-3.5 py-3 rounded-xl bg-navy-800 hover:bg-navy-700 border border-sky-400/40 text-sky-300 font-bold text-xs transition">
+            💾 <span data-i18n="log_sud_btn">У картку</span>
+          </button>
+          <div class="px-3 py-2.5 rounded-xl bg-navy-800 border border-navy-700 font-mono text-xs text-slate-300">
+            <strong id="emdrCountdown" class="text-wheat-300">30с</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.3 Сенсорне заземлення 5-4-3-2-1 -->
+      <div class="bg-navy-900 border border-navy-700 rounded-2xl p-4 sm:p-5 shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <span class="text-sky-400">🧭</span> <span data-i18n="ground_title">Заземлення «5–4–3–2–1»</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5" data-i18n="ground_sub">Повернення з тривоги у точку безпеки «тут і зараз»</p>
+          </div>
+          <button type="button" id="btnGroundReset" class="text-xs text-slate-300 hover:text-white px-2.5 py-1.5 rounded-xl bg-navy-800 border border-navy-700" data-i18n="reset_btn">
+            Скинути
+          </button>
+        </div>
+        <div id="groundingContainer" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ВКЛАДКА 2: НЕЙРО-АУДІО ТА ЕРИКСОНІВСЬКИЙ САМОГІПНОЗ                  -->
+    <!-- =================================================================== -->
+    <section id="tab-audio" class="hidden space-y-4">
+
+      <!-- 2.1 Генератор нейро-ритмів та коричневого шуму -->
+      <div class="bg-navy-900 border border-navy-700 rounded-2xl p-4 sm:p-5 shadow-xl">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <span class="text-sky-400">🎧</span> <span data-i18n="neuro_title">Генератор нейро-ритмів та тиші</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5" data-i18n="neuro_sub">Бінаурально-ізохронні хвилі (280–432 Гц) + коричневий шум</p>
+          </div>
+          <span id="neuroBadge" class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-navy-800 border border-navy-700 text-slate-400">
+            Вимкнено
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4">
+          <button type="button" data-wave="delta" class="neuro-wave-btn p-3 rounded-xl border-2 border-sky-400 bg-sky-500/15 text-left transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-white" data-i18n="wave_delta_t">Дельта (2.5 Гц)</span>
+              <span class="text-[10px] font-mono text-sky-300" data-i18n="wave_delta_tag">СОН</span>
+            </div>
+            <p class="text-[11px] text-slate-300 mt-1" data-i18n="wave_delta_d">Глибоке відновлення ЦНС та засинання</p>
+          </button>
+
+          <button type="button" data-wave="theta" class="neuro-wave-btn p-3 rounded-xl border border-navy-700 bg-navy-800 hover:bg-navy-700 text-left transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-white" data-i18n="wave_theta_t">Тета (6.0 Гц)</span>
+              <span class="text-[10px] font-mono text-wheat-300" data-i18n="wave_theta_tag">ЗНЕБОЛЕННЯ</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1" data-i18n="wave_theta_d">Гіпнотичний спокій та зниження болю</p>
+          </button>
+
+          <button type="button" data-wave="alpha" class="neuro-wave-btn p-3 rounded-xl border border-navy-700 bg-navy-800 hover:bg-navy-700 text-left transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-white" data-i18n="wave_alpha_t">Альфа (10.0 Гц)</span>
+              <span class="text-[10px] font-mono text-emerald-300" data-i18n="wave_alpha_tag">РЕЛАКС</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1" data-i18n="wave_alpha_d">Зняття спастики та гіперпильності</p>
+          </button>
+        </div>
+
+        <div class="space-y-2.5 bg-navy-800/85 p-3.5 rounded-xl border border-navy-700 mb-4 text-xs">
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-slate-300 w-36 shrink-0" data-i18n="tone_vol">Гучність ритму:</span>
+            <input type="range" id="toneVolSlider" min="0" max="100" value="65" class="flex-1" />
+            <span id="toneVolVal" class="font-mono text-sky-300 w-9 text-right">65%</span>
+          </div>
+
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-slate-300 w-36 shrink-0" data-i18n="noise_vol">Коричневий шум:</span>
+            <input type="range" id="noiseVolSlider" min="0" max="100" value="45" class="flex-1" />
+            <span id="noiseVolVal" class="font-mono text-sky-300 w-9 text-right">45%</span>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-navy-700">
+            <span class="text-slate-300" data-i18n="isochronic_lbl">Режим динаміка iPhone (без навушників):</span>
+            <button type="button" id="btnIsochronicToggle" class="px-2.5 py-1.5 rounded-lg bg-wheat-400/20 border border-wheat-400/45 text-wheat-300 font-bold">
+              🔊 Ізохронний імпульс: ВКЛ
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-navy-700">
+            <span class="text-slate-400" data-i18n="sleep_timer_lbl">Таймер авто-вимкнення:</span>
+            <select id="sleepTimerSelect" class="bg-navy-950 border border-navy-700 rounded-lg px-2.5 py-1.5 text-slate-200 focus:outline-none">
+              <option value="0" data-i18n="timer_off">Без таймера</option>
+              <option value="5" data-i18n="timer_5">5 хвилин</option>
+              <option value="15" selected data-i18n="timer_15">15 хвилин</option>
+              <option value="30" data-i18n="timer_30">30 хвилин</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="button" id="btnNeuroStartStop" class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-400 to-sky-500 hover:from-sky-300 hover:to-sky-400 text-navy-950 font-extrabold text-sm shadow-lg shadow-sky-500/20 transition">
+          ▶ Увімкнути нейро-звук
+        </button>
+      </div>
+
+      <!-- 2.2 Ериксонівський самогіпноз з вибором статі, тембру та теплим фоном -->
+      <div class="bg-navy-900 border border-navy-700 rounded-2xl p-4 sm:p-5 shadow-xl">
+        <div class="mb-3">
+          <h2 class="text-base font-bold text-white flex items-center gap-2">
+            <span class="text-wheat-400">🌀</span> <span data-i18n="hypno_title">Ериксонівський самогіпноз</span>
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5" data-i18n="hypno_sub">М'який спокійний голос, вибір статі та фонова гармоніка 432 Гц</p>
+        </div>
+
+        <!-- Вибір протоколу -->
+        <div class="mb-3">
+          <select id="hypnoProtocolSelect" class="w-full bg-navy-800 border border-navy-700 rounded-xl px-3 py-2.5 text-sm text-white font-medium focus:outline-none focus:border-sky-400">
+            <option value="pain" id="optHypnoPain">1. Знеболення та зняття спастики при реабілітації</option>
+            <option value="sleep" id="optHypnoSleep">2. Глибокий сон та захист від кошмарів при ПТСР</option>
+            <option value="concussion" id="optHypnoConcussion">3. Нейро-стабілізація після контузії та перевантаження</option>
+            <option value="anchor" id="optHypnoAnchor">4. Внутрішній якір безпеки та стійкості</option>
+          </select>
+        </div>
+
+        <!-- Панель налаштування голосу -->
+        <div class="space-y-2 mb-3 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="bg-navy-800 p-2 rounded-xl border border-navy-700 flex items-center justify-between gap-1.5">
+              <span class="text-slate-400 pl-1" data-i18n="voice_gender">Стать голосу:</span>
+              <div class="flex gap-1">
+                <button type="button" id="btnGenderFemale" class="px-2.5 py-1.5 rounded-lg bg-sky-500/25 border border-sky-400 text-sky-200 font-bold transition">
+                  👩 <span data-i18n="female_lbl">Жіночий</span>
+                </button>
+                <button type="button" id="btnGenderMale" class="px-2.5 py-1.5 rounded-lg bg-navy-950 border border-navy-700 text-slate-400 hover:text-white font-bold transition">
+                  👨 <span data-i18n="male_lbl">Чоловічий</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-navy-800 px-3 py-2 rounded-xl border border-navy-700 flex items-center justify-between gap-2">
+              <span class="text-slate-400 whitespace-nowrap" data-i18n="voice_pace">Темп:</span>
+              <input type="range" id="hypnoRateSlider" min="0.72" max="0.95" step="0.01" value="0.80" class="flex-1" />
+              <span id="hypnoRateLabel" class="font-mono text-wheat-300 w-10 text-right">0.80x</span>
+            </div>
+          </div>
+
+          <div class="bg-navy-800 px-3 py-2 rounded-xl border border-navy-700 flex items-center justify-between gap-2">
+            <span class="text-slate-400 whitespace-nowrap" data-i18n="voice_timbre">Тембр:</span>
+            <select id="hypnoVoiceTimbreSelect" class="flex-1 min-w-0 bg-navy-950 border border-navy-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none truncate">
+              <option value="auto">Автопідбір м'якого голосу</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Телесуфлер -->
+        <div class="bg-navy-950 border border-navy-700 rounded-2xl p-5 min-h-[175px] flex flex-col justify-between mb-3">
+          <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-2">
+            <span id="hypnoStepLabel">Крок 1 з 6</span>
+            <span id="hypnoPhaseBadge" class="text-wheat-300 font-bold">Індукція</span>
+          </div>
+
+          <p id="hypnoTextBox" class="text-sm sm:text-base text-slate-100 leading-relaxed font-medium my-auto"></p>
+
+          <div class="w-full h-1.5 bg-navy-800 rounded-full overflow-hidden mt-4">
+            <div id="hypnoProgressFill" class="h-full bg-gradient-to-r from-sky-400 to-wheat-400 transition-all duration-300" style="width: 16%"></div>
+          </div>
+        </div>
+
+        <!-- Кнопки керування -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+          <button type="button" id="btnHypnoPrev" class="py-2.5 px-3 rounded-xl bg-navy-800 hover:bg-navy-700 border border-navy-700 text-slate-200 font-semibold" data-i18n="prev_btn">
+            ← Назад
+          </button>
+          <button type="button" id="btnHypnoNext" class="py-2.5 px-3 rounded-xl bg-navy-800 hover:bg-navy-700 border border-navy-700 text-slate-200 font-semibold" data-i18n="next_btn">
+            Далі →
+          </button>
+          <button type="button" id="btnHypnoAuto" class="py-2.5 px-3 rounded-xl bg-sky-500/20 border border-sky-400/45 text-sky-300 font-bold">
+            ▶ Авто-ритм (15с)
+          </button>
+          <button type="button" id="btnHypnoVoiceToggle" class="py-2.5 px-3 rounded-xl bg-wheat-400/20 border border-wheat-400/50 text-wheat-300 font-bold">
+            🗣 Голос: ВИМК
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ВКЛАДКА 3: КАРТА ТІЛА, КПТ-ЩОДЕННИК ТА РЕСКРИПТИНГ СНІВ             -->
+    <!-- =================================================================== -->
+    <section id="tab-body-cbt" class="hidden space-y-4">
+
+      <!-- 3.1 Інтерактивна анатомічна карта тіла -->
+      <div class="bg-navy-900 border border-navy-700 rounded-2xl p-4 sm:p-5 shadow-xl">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <span class="text-sky-400">🧍</span> <span data-i18n="body_title">Карта тіла, спастики та фантомних відчуттів</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5" data-i18n="body_sub">Оберіть проєкцію та натисніть на зону тіла для запису у картку</p>
+          </div>
+          <div class="flex bg-navy-950 p-1 rounded-xl border border-navy-700 text-[11px] font-bold shrink-0">
+            <button type="button" id="btnBodyFront" class="px-2.5 py-1 rounded-lg bg-sky-500/25 text-sky-300 transition" data-i18n="body_front">Спереду</button>
+            <button type="button" id="btnBodyBack" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition" data-i18n="body_back">Ззаду</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+          <div class="sm:col-span-5 bg-navy-950 border border-navy-700 rounded-2xl p-3 flex flex-col items-center">
+            <svg viewBox="0 0 200 320" class="w-44 h-64">
+              <circle cx="100" cy="34" r="20" class="body-zone active-zone" data-zone="head" />
+              <rect x="90" y="54" width="20" height="14" rx="4" class="body-zone" data-zone="head" />
+              <path d="M62 72 Q100 64 138 72 L132 130 L68 130 Z" class="body-zone" data-zone="chest" />
+              <rect x="70" y="133" width="60" height="36" rx="6" class="body-zone" data-zone="abdomen" />
+              <rect x="68" y="172" width="64" height="24" rx="8" class="body-zone" data-zone="pelvis" />
+              <rect x="142" y="74" width="20" height="96" rx="10" class="body-zone" data-zone="arms" />
+              <rect x="38" y="74" width="20" height="96" rx="10" class="body-zone" data-zone="arms" />
+              <rect x="104" y="199" width="24" height="106" rx="11" class="body-zone" data-zone="legs" />
+              <rect x="72" y="199" width="24" height="106" rx="11" class="body-zone" data-zone="legs" />
+            </svg>
+            <button type="button" id="btnPhantomZone" class="mt-1 px-3 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 border border-wheat-400/40 text-[11px] text-wheat-300 font-semibold" data-i18n="phantom_btn">
+              ⚡ Фантомна кінцівка
+            </button>
+          </div>
+
+          <div class="sm:col-span-7 space-y-3">
+            <div class="bg-navy-800 border border-navy-700 rounded-xl p-3">
+              <div class="text-xs text-slate-400" data-i18n="zone_lbl">Обрана анатомічна зона:</div>
+              <div id="activeZoneTitle" class="text-sm font-bold text-wheat-300 mt-0.5">Голова та шия (Спереду)</div>
+
+              <div class="mt-3">
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-300" data-i18n="pain_lvl_lbl">Інтенсивність болю / спастики:</span>
+                  <strong id="painSliderVal" class="font-mono text-wheat-300">4 / 10</strong>
+                </div>
+                <input type="range" id="painSlider" min="0" max="10" value="4" class="w-full" />
+              </div>
+
+              <div class="mt-3">
+                <div class="text-xs text-slate-400 mb-1.5" data-i18n="sensation_type_lbl">Характер відчуття:</div>
+                <div id="sensationChips" class="flex flex-wrap gap-1.5"></div>
+              </div>
+            </div>
+
+            <button type="button" id="btnSaveBodySymptom" class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-400 to-sky-500 hover:from-sky-300 hover:to-sky-400 text-navy-950 font-extrabold text-sm transition" data-i18n="save_symptom_btn">
+              💾 Записати симптом в Особисту Картку
+            </button>
+          </div>
+        </div>
+
+        <div id="bodyRecentList" class="mt-3 space-y-2 max-h-40 overflow-y-auto text-xs"></div>
+      </div>
+
+      <!-- 3.2 КПТ-щоденник тригерів -->
+      <div class="bg-navy-900 border border-navy-700 rounded-2xl p-4 sm:p-5 shadow-xl">
+        <h2 class="text-base font-bold text-white flex items-center gap-2 mb-1">
+          <span class="text-sky-400">🧠</span> <span data-i18n="cbt_title">КПТ-розбір тригера та точки опори</span>
+        </h2>
+        <p class="text-xs text-slate-400 mb-3" data-i18n="cbt_sub">Відокремлюємо факти від тривожного автопілота</p>
+
+        <div class="space-y-2.5 text-xs">
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1" data-i18n="cbt_q1">1. Ситуація або тригер:</label>
+            <input type="text" id="cbtTriggerInput" class="w-full bg-navy-950 border border-navy-700 rounded-xl px-3 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
+          </div>
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1" data-i18n="cbt_q2">2. Автоматична думка:</label>
+            <input type="text" id="cbtThoughtInput" class="w-full bg-navy-950 border border-navy-700 rounded-xl px-3 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-slate-300 font-semibold mb-1" data-i18n="cbt_q3">3. Головна емоція:</label>
+              <select id="cbtEmotionSelect" class="w-full bg-navy-950 border border-navy-700 rounded-xl px-3 py-2.5 text-white focus:outline-none"></select>
+            </div>
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="text-slate-300 font-semibold" data-i18n="cbt_int">Сила емоції:</span>
+                <strong id="cbtEmotionVal" class="font-mono text-wheat-300">70%</strong>
+              </div>
+              <input type="range" id="cbtEmotionSlider" min="10" max="100" step="5" value="70" class="w-full mt-2" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1" data-i18n="cbt_q4">4. Реалістична відповідь / факт опори:</label>
+            <textarea id="cbtReframeInput" rows="2" class="w-full bg-navy-950 border border-navy-700 rounded-xl px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"></textarea>
+          </div>
+          <button type="button" id="btnSaveCbt" class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-400 to-sky-500 hover:from-sky-300 hover:to-sky-400 text-navy-950 font-extrabold text-sm transition" data-i18n="save_cbt_btn">
+            ✅ Зберегти КПТ-розбір у картку
+          </button>
+        </div>
+        <div id="cbtHistoryList" class="mt-3 space-y-2 max-h-40 overflow-y-auto"></div>
+      </div>
+
+      <!-- 3.3 Рескриптинг тривожних снів (IRT) -->
+      <div class="bg-navy-900 border border-navy-700 rounded-2xl p-4 sm:p-5 shadow-xl">
+        <h2 class="text-base font-bold text-white flex items-center gap-2 mb-1">
+          <span class="text-wheat-400">🌙</span> <span data-i18n="irt_title">Рескриптинг тривожних снів (IRT)</span>
+        </h2>
+        <p class="text-xs text-slate-400 mb-3" data-i18n="irt_sub">Перепишіть сюжет кошмару на безпечний фінал та закріпіть його</p>
+        <div class="space-y-2.5 text-xs">
+          <input type="text" id="irtPlotInput" class="w-full bg-navy-950 border border-navy-700 rounded-xl px-3 py-2.5 text-white placeholder-slate-500" />
+          <textarea id="irtSafeInput" rows="2" class="w-full bg-navy-950 border border-navy-700 rounded-xl px-3 py-2 text-white placeholder-slate-500"></textarea>
+          <button type="button" id="btnSaveIrt" class="w-full py-2.5 rounded-xl bg-wheat-400/20 hover:bg-wheat-400/30 border border-wheat-400/45 text-wheat-300 font-bold transition" data-i18n="save_irt_btn">
+            🛡 Закріпити новий фінал сну
+          </button>
+        </div>
+        <div id="irtHistoryList" class="mt-3 space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ВКЛАДКА 4: ОСОБИСТА КАРТКА, ЕКСПРЕС-СКРИНІНГ ТА ВИПИСКА ЛІКАРЮ      -->
+    <!-- =================================================================== -->
+    <section id="tab-card" class="hidden space-y-4">
+
+      <!-- 4.1 Експрес-скринінг стану (4 питання) -->
+      <div class="bg-navy-900 border border-navy-700 rounded-2xl p-4 sm:p-5 shadow-xl">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <h2 class="text-base font-bold text-white flex items-center gap-2">
+            <span class="text-sky-400">🩺</span> <span data-i18n="scr_title">Експрес-скринінг навантаження ЦНС</span>
+          </h2>
+          <button type="button" id="btnSaveScreening" class="px-3 py-1.5 rounded-xl bg-sky-500/20 border border-sky-400/45 text-sky-300 text-xs font-bold" data-i18n="scr_log_btn">
+            + У картку
+          </button>
+        </div>
+        <p class="text-xs text-slate-400 mb-3" data-i18n="scr_sub">Швидка самооцінка (не є медичним діагнозом)</p>
+
+        <div class="space-y-2.5 text-xs">
+          <div class="bg-navy-800 p-3 rounded-xl border border-navy-700">
+            <div class="flex justify-between mb-1">
+              <span data-i18n="scr_q1">1. Тривога, гіперпильність та внутрішнє напруження:</span>
+              <strong id="scrVal1" class="font-mono text-sky-300">2 / 4</strong>
+            </div>
+            <input type="range" id="scrSlider1" min="0" max="4" value="2" class="w-full" />
+          </div>
+          <div class="bg-navy-800 p-3 rounded-xl border border-navy-700">
+            <div class="flex justify-between mb-1">
+              <span data-i18n="scr_q2">2. Емоційне та фізичне вигорання, виснаження:</span>
+              <strong id="scrVal2" class="font-mono text-sky-300">2 / 4</strong>
+            </div>
+            <input type="range" id="scrSlider2" min="0" max="4" value="2" class="w-full" />
+          </div>
+          <div class="bg-navy-800 p-3 rounded-xl border border-navy-700">
+            <div class="flex justify-between mb-1">
+              <span data-i18n="scr_q3">3. Порушення сну, часті пробудження або кошмари:</span>
+              <strong id="scrVal3" class="font-mono text-sky-300">2 / 4</strong>
+            </div>
+            <input type="range" id="scrSlider3" min="0" max="4" value="2" class="w-full" />
+          </div>
+          <div class="bg-navy-800 p-3 rounded-xl border border-navy-700">
+            <div class="flex justify-between mb-1">
+              <span data-i18n="scr_q4">4. Фізичний біль, м'язова спастика або головний біль:</span>
+              <strong id="scrVal4" class="font-mono text-sky-300">2 / 4</strong>
+            </div>
+            <input type="range" id="scrSlider4" min="0" max="4" value="2" class="w-full" />
+          </div>
+
+          <div id="screeningSummaryBox" class="p-3.5 rounded-xl bg-sky-500/15 border border-sky-400/40 text-slate-100 leading-relaxed"></div>
+        </div>
+      </div>
+
+      <!-- 4.2 Повна Особиста Картка Реабілітації та Виписка Лікарю -->
+      <div class="bg-navy-900 border border-navy-700 rounded-2xl p-4 sm:p-5 shadow-xl space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <span class="text-wheat-400">🪪</span> <span data-i18n="full_card_title">Особиста Картка та Виписка Лікарю</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5" data-i18n="full_card_sub">Автоматичний хронологічний журнал усіх сеансів та показників</p>
+          </div>
+          <button type="button" id="btnEditCardModal" class="px-3 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-sky-400/40 text-sky-300 text-xs font-bold" data-i18n="edit_profile_btn">
+            ✎ Профіль
+          </button>
+        </div>
+
+        <div id="cardProfileSummaryBox" class="p-3.5 rounded-xl bg-navy-800 border border-navy-700 text-xs space-y-1.5"></div>
+
+        <!-- Кнопки експорту виписки лікарю -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button type="button" id="btnDownloadDoctorHtml" class="py-3 px-3 rounded-xl bg-gradient-to-r from-sky-400 to-sky-500 hover:from-sky-300 hover:to-sky-400 text-navy-950 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-sky-500/20">
+            <span>📄</span> <span data-i18n="dl_html_btn">Бланк для лікаря (.HTML)</span>
+          </button>
+          <button type="button" id="btnDownloadDoctorTxt" class="py-3 px-3 rounded-xl bg-wheat-400/20 hover:bg-wheat-400/30 border border-wheat-400/45 text-wheat-300 font-bold text-xs flex items-center justify-center gap-1.5">
+            <span>⬇</span> <span data-i18n="dl_txt_btn">Завантажити .TXT</span>
+          </button>
+          <button type="button" id="btnCopyReport" class="py-3 px-3 rounded-xl bg-navy-800 hover:bg-navy-700 border border-navy-700 text-white font-semibold text-xs flex items-center justify-center gap-1.5">
+            <span>📋</span> <span data-i18n="copy_report_btn">Копіювати звіт</span>
+          </button>
+        </div>
+
+        <!-- Хронологічний журнал сеансів -->
+        <div class="pt-2">
+          <div class="flex items-center justify-between text-xs mb-2">
+            <span class="font-bold text-slate-300" data-i18n="session_log_title">Журнал проведених практик:</span>
+            <span id="totalSessionsBadge" class="font-mono text-wheat-300">0</span>
+          </div>
+          <div id="chronologicalLogContainer" class="space-y-2 max-h-80 overflow-y-auto"></div>
+        </div>
+
+        <div class="pt-2 border-t border-navy-700">
+          <button type="button" id="btnWipeAllData" class="w-full py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 text-xs font-semibold" data-i18n="wipe_data_btn">
+            🗑 Очистити дані з пристрою (100% анонімність)
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- ПАНЕЛЬ MASTER VOLUME + ТЕСТ ЗВУКУ (АКУРАТНО НАД НИЖНІМ МЕНЮ)          -->
+  <!-- ===================================================================== -->
+  <div class="fixed bottom-[66px] inset-x-0 z-30 px-3 pointer-events-none">
+    <div class="max-w-3xl mx-auto pointer-events-auto glass-bar border border-sky-400/45 rounded-2xl px-3 py-2 flex items-center gap-2.5 shadow-2xl">
+      <button type="button" id="btnMasterMute" class="text-base leading-none select-none px-1" title="Mute / Unmute">📢</button>
+      <span class="text-[10px] font-mono font-bold text-slate-400 tracking-wider">MASTER</span>
+      <input type="range" id="masterVolSlider" min="0" max="300" step="5" value="200" class="flex-1" />
+      <span id="masterVolLabel" class="font-mono text-xs font-bold text-wheat-300 w-11 text-right">200%</span>
+      <button type="button" id="btnTestAudio" class="px-2.5 py-1.5 rounded-xl bg-wheat-400/20 hover:bg-wheat-400/30 border border-wheat-400/50 text-wheat-300 text-xs font-bold whitespace-nowrap transition" data-i18n="test_audio_btn">
+        🔔 Тест звуку
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- НИЖНЯ НАВІГАЦІЙНА ПАНЕЛЬ (4 ВКЛАДКИ)                                  -->
+  <!-- ===================================================================== -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 glass-bar border-t border-navy-700 px-2 py-2">
+    <div class="max-w-3xl mx-auto grid grid-cols-4 gap-1.5">
+      <button type="button" data-tab="sos" class="nav-tab-btn py-2 px-1 rounded-xl bg-sky-500/20 text-sky-300 border border-sky-400/45 flex flex-col items-center justify-center gap-0.5 transition">
+        <span class="text-base">🫁</span>
+        <span class="text-[11px] font-bold" data-i18n="nav_sos">SOS</span>
+      </button>
+
+      <button type="button" data-tab="audio" class="nav-tab-btn py-2 px-1 rounded-xl text-slate-400 hover:text-white flex flex-col items-center justify-center gap-0.5 transition">
+        <span class="text-base">🌀</span>
+        <span class="text-[11px] font-semibold" data-i18n="nav_audio">Аудіо / Гіпноз</span>
+      </button>
+
+      <button type="button" data-tab="body-cbt" class="nav-tab-btn py-2 px-1 rounded-xl text-slate-400 hover:text-white flex flex-col items-center justify-center gap-0.5 transition">
+        <span class="text-base">🧍</span>
+        <span class="text-[11px] font-semibold" data-i18n="nav_body">Тіло та КПТ</span>
+      </button>
+
+      <button type="button" data-tab="card" class="nav-tab-btn py-2 px-1 rounded-xl text-slate-400 hover:text-white flex flex-col items-center justify-center gap-0.5 transition">
+        <span class="text-base">🪪</span>
+        <span class="text-[11px] font-semibold" data-i18n="nav_card">Картка і Звіт</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- СТАРТОВЕ МОДАЛЬНЕ ВІКНО: ОСОБИСТА КАРТКА РЕАБІЛІТАЦІЇ                 -->
+  <!-- ===================================================================== -->
+  <div id="onboardingModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-navy-900 border border-navy-700 rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl my-auto">
+      <div class="ua-top-ribbon w-full"></div>
+      <div class="px-4 py-3.5 bg-navy-800 border-b border-navy-700 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-navy-950 border border-wheat-400/50 flex items-center justify-center shrink-0">
+            <span class="text-base">🇺🇦</span>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-sm sm:text-base font-extrabold text-white truncate" data-i18n="onb_title">Особиста картка реабілітації</h3>
+            <p class="text-[11px] text-slate-400 truncate" data-i18n="onb_sub">Створіть картку для автоматичного обліку сеансів та виписки лікарю</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="btnModalLangSwitch" class="px-2.5 py-1 rounded-lg bg-navy-950 border border-sky-400/40 text-xs font-mono font-bold text-sky-300">
+            UA | EN
+          </button>
+          <button type="button" id="btnCloseOnboarding" class="w-8 h-8 rounded-lg bg-navy-950 text-slate-400 hover:text-white flex items-center justify-center">✕</button>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-3.5 text-xs max-h-[78vh] overflow-y-auto">
+        <div class="p-3 rounded-xl bg-sky-500/10 border border-sky-400/35 text-slate-200 leading-relaxed" data-i18n="onb_privacy">
+          Усі записи зберігаються локально на вашому пристрої та в захищеному Telegram CloudStorage. Наприкінці курсу ви зможете вивантажити готовий бланк для лікаря або психотерапевта.
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1" data-i18n="callsign_lbl">Позивний / Код:</label>
+            <input type="text" id="onbCallsign" class="w-full bg-navy-950 border border-navy-700 rounded-xl px-3 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
+          </div>
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1" data-i18n="status_lbl">Статус:</label>
+            <select id="onbStatus" class="w-full bg-navy-950 border border-navy-700 rounded-xl px-3 py-2.5 text-white focus:outline-none"></select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1.5" data-i18n="init_symp_lbl">Початкові симптоми та запит:</label>
+          <div id="onbSymptomsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-navy-800 p-3 rounded-xl border border-navy-700">
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <span class="text-slate-400" data-i18n="base_pain">Біль:</span>
+              <strong id="onbPainVal" class="font-mono text-wheat-300">5/10</strong>
+            </div>
+            <input type="range" id="onbPainSlider" min="0" max="10" value="5" class="w-full" />
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <span class="text-slate-400" data-i18n="base_anxiety">Тривога:</span>
+              <strong id="onbAnxietyVal" class="font-mono text-wheat-300">6/10</strong>
+            </div>
+            <input type="range" id="onbAnxietySlider" min="0" max="10" value="6" class="w-full" />
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <span class="text-slate-400" data-i18n="base_sleep">Якість сну:</span>
+              <strong id="onbSleepVal" class="font-mono text-sky-300">5/10</strong>
+            </div>
+            <input type="range" id="onbSleepSlider" min="0" max="10" value="5" class="w-full" />
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <span class="text-slate-400" data-i18n="base_energy">Ресурс:</span>
+              <strong id="onbEnergyVal" class="font-mono text-sky-300">5/10</strong>
+            </div>
+            <input type="range" id="onbEnergySlider" min="0" max="10" value="5" class="w-full" />
+          </div>
+        </div>
+
+        <button type="button" id="btnSaveOnboarding" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-400 via-sky-500 to-wheat-400 text-navy-950 font-extrabold text-sm shadow-xl transition" data-i18n="save_onb_btn">
+          ✅ Зберегти картку та розпочати
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- МОДАЛЬНЕ ВІКНО: ЕКСТРЕНА КРИЗОВА ДОПОМОГА (24/7)                      -->
+  <!-- ===================================================================== -->
+  <div id="crisisModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-navy-900 border border-navy-700 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-wheat-300 flex items-center gap-2">
+          <span>🆘</span> <span data-i18n="crisis_title">Безкоштовна кризова підтримка 24/7</span>
+        </h3>
+        <button type="button" id="btnCloseCrisis" class="w-8 h-8 rounded-lg bg-navy-800 text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <p class="text-xs text-slate-300 leading-relaxed" data-i18n="crisis_desc">
+        Якщо ви переживаєте гострий кризовий стан, флешбек або думки про самопошкодження — зателефонуйте фахівцям цілодобових гарячих ліній:
+      </p>
+
+      <div class="space-y-2 text-xs">
+        <div class="p-3 rounded-xl bg-navy-800 border border-sky-400/40">
+          <div class="font-bold text-white" data-i18n="hotline_1">🇺🇦 Урядова гаряча лінія (лінія 5 — для ветеранів та військових)</div>
+          <div class="font-mono text-wheat-300 text-sm font-bold mt-0.5">15-45 (лінія 5) • 0 800 33 20 29</div>
+        </div>
+        <div class="p-3 rounded-xl bg-navy-800 border border-navy-700">
+          <div class="font-bold text-white" data-i18n="hotline_2">🇺🇦 Lifeline Ukraine — лінія підтримки та запобігання суїциду</div>
+          <div class="font-mono text-sky-300 text-sm font-bold mt-0.5">7333 (цілодобово, безкоштовно)</div>
+        </div>
+        <div class="p-3 rounded-xl bg-navy-800 border border-navy-700">
+          <div class="font-bold text-white" data-i18n="hotline_3">🚑 Екстрена медична та рятувальна служба</div>
+          <div class="font-mono text-rose-300 text-sm font-bold mt-0.5">103 • 112</div>
+        </div>
+      </div>
+
+      <button type="button" id="btnCrisisGoSos" class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-400 to-sky-500 text-navy-950 font-extrabold text-xs" data-i18n="crisis_sos_btn">
+        🫁 Перейти до дихання та заземлення 5-4-3-2-1
+      </button>
+    </div>
+  </div>
+
+  <!-- Спливаюче сповіщення (Toast) -->
+  <div id="toastBox" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-navy-900 border border-wheat-400/55 text-xs font-bold text-wheat-300 shadow-2xl opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <!-- ===================================================================== -->
+  <!-- МОДУЛЬНИЙ БЕЗПОМИЛКОВИЙ JAVASCRIPT (DOMContentLoaded)                 -->
+  <!-- ===================================================================== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        // ===================================================================
+        // 1. ДВОМОВНИЙ СЛОВНИК (ВИКЛЮЧНО UA ТА EN)
+        // ===================================================================
+        const I18N = {
+          uk: {
+            flag: '🇺🇦',
+            code: 'UA',
+            header_sub: 'Центр саморегуляції та реабілітації',
+            card_btn: 'Картка',
+            banner_empty_t: 'Особиста картка не заповнена',
+            banner_empty_d: 'Натисніть, щоб заповнити анкету та вести журнал для лікаря',
+            banner_open: 'Відкрити →',
+            banner_logged: 'практик у журналі',
+            nav_sos: 'SOS',
+            nav_audio: 'Аудіо / Гіпноз',
+            nav_body: 'Тіло та КПТ',
+            nav_card: 'Картка і Звіт',
+            test_audio_btn: '🔔 Тест звуку',
+            test_audio_ok: 'Тест звуку виконано • Гучність:',
+            breath_title: 'Дихальна стабілізація',
+            breath_sub: 'Зниження пульсу та активація блукаючого нерва за 2–3 хвилини',
+            sound_on: '🔔 Звук: ВКЛ',
+            sound_off: '🔕 Звук: ВИМК',
+            preset_sigh_t: 'Фізіологічний зітх',
+            preset_sigh_d: '4с вдих + 2с довдих + 6с видих',
+            preset_box_t: 'Квадрат 4-4-4-4',
+            preset_box_d: 'Гостра тривога, фокус та контроль',
+            preset_sleep_t: 'Гальмування 4-7-8',
+            preset_sleep_d: 'Зняття гіпертонусу перед сном',
+            breath_ready: 'Готовий',
+            breath_start: '▶ Почати дихання',
+            breath_stop: '⏸ Завершити і записати',
+            cycles_lbl: 'Циклів:',
+            emdr_title: 'EMDR / ДПДГ-стабілізатор',
+            emdr_sub: 'Білатеральна стимуляція для зниження гострого стресу та флешбеків',
+            emdr_hint: '🎧 Стерео L/R + Вібро',
+            sud_before: 'Дистрес ДО (SUD):',
+            sud_after: 'Дистрес ПІСЛЯ (SUD):',
+            emdr_speed: 'Швидкість:',
+            emdr_audio_on: '🔊 L/R: ВКЛ',
+            emdr_audio_off: '🔇 L/R: ВИМК',
+            emdr_vibro_on: '📳 Вібро: ВКЛ',
+            emdr_vibro_off: '📴 Вібро: ВИМК',
+            emdr_start: '▶ Запустити сет (30 сек)',
+            emdr_stop: '⏹ Зупинити сет',
+            log_sud_btn: 'У картку',
+            ground_title: 'Заземлення «5–4–3–2–1»',
+            ground_sub: 'Повернення з тривоги у точку безпеки «тут і зараз»',
+            reset_btn: 'Скинути',
+            neuro_title: 'Генератор нейро-ритмів та тиші',
+            neuro_sub: 'Бінаурально-ізохронні хвилі (280–432 Гц) + коричневий шум',
+            neuro_off: 'Вимкнено',
+            neuro_on: 'Активно:',
+            wave_delta_t: 'Дельта (2.5 Гц)',
+            wave_delta_tag: 'СОН',
+            wave_delta_d: 'Глибоке відновлення ЦНС та засинання',
+            wave_theta_t: 'Тета (6.0 Гц)',
+            wave_theta_tag: 'ЗНЕБОЛЕННЯ',
+            wave_theta_d: 'Гіпнотичний спокій та зниження болю',
+            wave_alpha_t: 'Альфа (10.0 Гц)',
+            wave_alpha_tag: 'РЕЛАКС',
+            wave_alpha_d: 'Зняття спастики та гіперпильності',
+            tone_vol: 'Гучність ритму:',
+            noise_vol: 'Коричневий шум:',
+            isochronic_lbl: 'Режим динаміка iPhone (без навушників):',
+            iso_on: '🔊 Ізохронний імпульс: ВКЛ',
+            iso_off: '🎧 Тільки стерео: ВИМК',
+            sleep_timer_lbl: 'Таймер авто-вимкнення:',
+            timer_off: 'Без таймера',
+            timer_5: '5 хвилин',
+            timer_15: '15 хвилин',
+            timer_30: '30 хвилин',
+            neuro_start: '▶ Увімкнути нейро-звук',
+            neuro_stop: '⏹ Вимкнути і записати сеанс',
+            hypno_title: 'Ериксонівський самогіпноз',
+            hypno_sub: 'М\'який спокійний голос, вибір статі та фонова гармоніка 432 Гц',
+            hypno_opt_pain: '1. Знеболення та зняття спастики при реабілітації',
+            hypno_opt_sleep: '2. Глибокий сон та захист від кошмарів при ПТСР',
+            hypno_opt_concussion: '3. Нейро-стабілізація після контузії та перевантаження',
+            hypno_opt_anchor: '4. Внутрішній якір безпеки та стійкості',
+            voice_gender: 'Стать голосу:',
+            female_lbl: 'Жіночий',
+            male_lbl: 'Чоловічий',
+            voice_pace: 'Темп:',
+            voice_timbre: 'Тембр:',
+            voice_auto: 'Автопідбір м\'якого голосу',
+            step_of: 'Крок {a} з {b}',
+            prev_btn: '← Назад',
+            next_btn: 'Далі →',
+            auto_on: '▶ Авто-ритм (15с)',
+            auto_off: '⏸ Зупинити авто-ритм',
+            voice_on: '🗣 Голос: ВКЛ',
+            voice_off: '🔇 Голос: ВИМК',
+            body_title: 'Карта тіла, спастики та фантомних відчуттів',
+            body_sub: 'Оберіть проєкцію та натисніть на зону тіла для запису у картку',
+            body_front: 'Спереду',
+            body_back: 'Ззаду',
+            phantom_btn: '⚡ Фантомна кінцівка',
+            zone_lbl: 'Обрана анатомічна зона:',
+            pain_lvl_lbl: 'Інтенсивність болю / спастики:',
+            sensation_type_lbl: 'Характер відчуття:',
+            save_symptom_btn: '💾 Записати симптом в Особисту Картку',
+            cbt_title: 'КПТ-розбір тригера та точки опори',
+            cbt_sub: 'Відокремлюємо факти від тривожного автопілота',
+            cbt_q1: '1. Ситуація або тригер:',
+            cbt_q1_ph: 'Наприклад: гучний звук або важка розмова...',
+            cbt_q2: '2. Автоматична думка:',
+            cbt_q2_ph: 'Наприклад: «Я зараз втрачу контроль»...',
+            cbt_q3: '3. Головна емоція:',
+            cbt_int: 'Сила емоції:',
+            cbt_q4: '4. Реалістична відповідь / факт опори:',
+            cbt_q4_ph: 'Наприклад: «Я зараз у безпеці, це лише рефлекс ЦНС. Зроблю 3 цикли дихання».',
+            save_cbt_btn: '✅ Зберегти КПТ-розбір у картку',
+            irt_title: 'Рескриптинг тривожних снів (IRT)',
+            irt_sub: 'Перепишіть сюжет кошмару на безпечний фінал та закріпіть його',
+            irt_plot_ph: 'Коротко: який сюжет сну тривожить?',
+            irt_safe_ph: 'Новий безпечний фінал сну...',
+            save_irt_btn: '🛡 Закріпити новий фінал сну',
+            scr_title: 'Експрес-скринінг навантаження ЦНС',
+            scr_log_btn: '+ У картку',
+            scr_sub: 'Швидка самооцінка (не є медичним діагнозом)',
+            scr_q1: '1. Тривога, гіперпильність та внутрішнє напруження:',
+            scr_q2: '2. Емоційне та фізичне вигорання, виснаження:',
+            scr_q3: '3. Порушення сну, часті пробудження або кошмари:',
+            scr_q4: '4. Фізичний біль, м\'язова спастика або головний біль:',
+            full_card_title: 'Особиста Картка та Виписка Лікарю',
+            full_card_sub: 'Автоматичний хронологічний журнал усіх сеансів та показників',
+            edit_profile_btn: '✎ Профіль',
+            dl_html_btn: 'Бланк для лікаря (.HTML)',
+            dl_txt_btn: 'Завантажити .TXT',
+            copy_report_btn: 'Копіювати звіт',
+            session_log_title: 'Журнал проведених практик:',
+            wipe_data_btn: '🗑 Очистити дані з пристрою (100% анонімність)',
+            onb_title: 'Особиста картка реабілітації',
+            onb_sub: 'Створіть картку для автоматичного обліку сеансів та виписки лікарю',
+            onb_privacy: 'Усі записи зберігаються локально на вашому пристрої та в захищеному Telegram CloudStorage. Наприкінці курсу ви зможете вивантажити готовий бланк для лікаря або психотерапевта.',
+            callsign_lbl: 'Позивний / Код:',
+            callsign_ph: 'Наприклад: Сокіл / Код-07',
+            status_lbl: 'Статус:',
+            init_symp_lbl: 'Початкові симптоми та запит:',
+            base_pain: 'Біль:',
+            base_anxiety: 'Тривога:',
+            base_sleep: 'Якість сну:',
+            base_energy: 'Ресурс:',
+            save_onb_btn: '✅ Зберегти картку та розпочати',
+            crisis_title: 'Безкоштовна кризова підтримка 24/7',
+            crisis_desc: 'Якщо ви переживаєте гострий кризовий стан, флешбек або думки про самопошкодження — зателефонуйте фахівцям цілодобових гарячих ліній:',
+            hotline_1: '🇺🇦 Урядова гаряча лінія (лінія 5 — для ветеранів та військових)',
+            hotline_2: '🇺🇦 Lifeline Ukraine — лінія підтримки та запобігання суїциду',
+            hotline_3: '🚑 Екстрена медична та рятувальна служба',
+            crisis_sos_btn: '🫁 Перейти до дихання та заземлення 5-4-3-2-1',
+            statuses: [
+              'Військовослужбовець на реабілітації',
+              'Ветеран / демобілізований',
+              'Цивільний (воєнний стрес)',
+              'Фахівець / медик / волонтер'
+            ],
+            symptoms: [
+              'Біль / спастика',
+              'Фантомні відчуття',
+              'Тривога / паніка',
+              'Безсоння / кошмари',
+              'Контузія / перевантаження',
+              'Вигорання'
+            ],
+            zones: {
+              head: 'Голова та шия',
+              chest: 'Грудна клітка',
+              abdomen: 'Живіт / спина',
+              pelvis: 'Таз / стегна',
+              arms: 'Плечі та руки',
+              legs: 'Ноги та стопи',
+              phantom: 'Фантомна кінцівка'
+            },
+            sensations: ['Біль', 'Спазм', 'Фантом', 'Напруга'],
+            emotions: ['Тривога / страх', 'Гнів / роздратування', 'Безсилля / апатія', 'Провина', 'Напруження'],
+            breath_phases: {
+              inhale_nose: 'Вдих носом',
+              inhale_more: 'Довдих',
+              exhale_slow: 'Повільний видих',
+              inhale: 'Вдих',
+              hold: 'Затримка',
+              exhale: 'Видих',
+              pause: 'Пауза',
+              inhale_quiet: 'Тихий вдих',
+              exhale_long: 'Довгий видих'
+            },
+            grounding: [
+              { count: 5, title: '5 речей, які я бачу прямо зараз', hint: 'Озирніться і назвіть 5 нейтральних предметів навколо' },
+              { count: 4, title: '4 відчуття в тілі та опорі', hint: 'Стопи на підлозі, спина на опорі, тканина одягу, тепло' },
+              { count: 3, title: '3 звуки, які я чую', hint: 'Далекий фон, власне дихання, тихі звуки поруч' },
+              { count: 2, title: '2 запахи навколо', hint: 'Свіже повітря, чай, дерево або нейтральний запах' },
+              { count: 1, title: '1 спокійна дія або ковток води', hint: 'Опустіть плечі вниз і зробіть повільний видих' }
+            ],
+            hypno_scripts: {
+              pain: [
+                { phase: 'Індукція', text: 'Влаштуйтеся максимально зручно, наскільки це зараз можливо. Дозвольте тілу спиратися на поверхню, не намагаючись одразу щось змінити.' },
+                { phase: 'Спокійна точка', text: 'Зверніть увагу на ту частину тіла, яка почувається найбільш спокійно. Помітьте її рівну температуру та надійну опору.' },
+                { phase: 'Метафора тепла', text: 'Уявіть, як від цієї спокійної ділянки починає розливатися м\'яке, безпечне тепло. Немов тепла вода або лагідний сонячний промінь.' },
+                { phase: 'Зняття спастики', text: 'З кожним повільним видихом це тепло огортає м\'язи та зону фантомного сигналу. Воно розчиняє затиск і робить межі болю м\'якшими.' },
+                { phase: 'Переналаштування', text: 'Ваша нервова система отримує чіткий сигнал: небезпека минула. Можна плавно зменшити гучність больового імпульсу вниз.' },
+                { phase: 'Завершення', text: 'Збережіть це відчуття внутрішнього простору та легкості у тілі. Коли будете готові, зробіть спокійний вдих і розплющте очі.' }
+              ],
+              sleep: [
+                { phase: 'Заземлення', text: 'Прямо зараз ви перебуваєте у місці, де можна скласти внутрішню варту. Вам дозволено відпочити та відновити сили.' },
+                { phase: 'Повільний ритм', text: 'Нехай кожен видих стає трохи довшим за вдих. З кожним видихом зайва напруга залишає плечі, щелепу та повіки.' },
+                { phase: 'Безпечний периметр', text: 'Уявіть простір абсолютного спокою та захисту. Тихий лісовий дім, спокійний берег або кімнату з надійними стінами.' },
+                { phase: 'Захист від кошмарів', text: 'Вашому мозку та тілу дозволено глибоко відновлюватися уві сні. Далекі звуки більше не потребують негайної реакції.' },
+                { phase: 'Глибокий спокій', text: 'З кожною секундою тіло стає приємно важким і теплим. Дихання рівне, спокійне, глибоке.' },
+                { phase: 'Перехід до сну', text: 'Дозвольте думкам плисти повільно, немов хмарам у нічному небі. Залишайтеся в цьому спокої стільки, скільки потрібно.' }
+              ],
+              concussion: [
+                { phase: 'Сенсорна тиша', text: 'Заплющте очі та уявіть, що ви приглушуєте яскравість і гучність зовнішнього світу. Залишається лише тихий, м\'який спокій.' },
+                { phase: 'Охолодження', text: 'Уявіть легку, свіжу прохолоду в області чола та скронь. Немов чисте гірське повітря знімає втому й тиск.' },
+                { phase: 'Рівновага', text: 'Відчуйте надійну опору під спиною та стопами. Світ навколо нерухомий, стабільний і підтримує вас.' },
+                { phase: 'Нейро-відпочинок', text: 'Кожна клітина нервової системи зараз відпочиває від перевантаження. Не потрібно нічого вирішувати чи контролювати.' },
+                { phase: 'Ясність', text: 'З кожним спокійним вдихом повертається відчуття рівноваги, тиші та внутрішнього балансу.' },
+                { phase: 'Завершення', text: 'Побудьте в цій тиші ще кілька секунд. Потім м\'яко потягніться і повертайтеся у свій ритм.' }
+              ],
+              anchor: [
+                { phase: 'Точка опори', text: 'Відчуйте свої стопи на підлозі та вагу тіла. Ви тут, ви живі, ви тримаєте зв\'язок із реальністю.' },
+                { phase: 'Внутрішній стрижень', text: 'Згадайте момент у житті, коли ви відчували спокійну силу, ясність розуму та впевненість у собі.' },
+                { phase: 'Фіксація якоря', text: 'З\'єднайте великий і вказівний пальці руки разом. Закріпіть у цьому дотику відчуття стійкості та внутрішнього захисту.' },
+                { phase: 'Дихання сили', text: 'Зробіть спокійний вдих, наповнюючи груди повітрям. І на довгому видиху відпустіть усе зайве напруження.' },
+                { phase: 'Доступність', text: 'Кожного разу, коли ви торкнетеся цих пальців і зробите довгий видих, цей стан спокійної сили повертатиметься до вас.' },
+                { phase: 'Інтеграція', text: 'Розтисніть пальці, відчуйте тепло в долонях і зробіть глибокий спокійний вдих.' }
+              ]
+            }
+          },
+
+          en: {
+            flag: '🇬🇧',
+            code: 'EN',
+            header_sub: 'Self-Regulation & Rehabilitation Center',
+            card_btn: 'Card',
+            banner_empty_t: 'Personal Rehab Card not created',
+            banner_empty_d: 'Tap to create your card & log sessions for your doctor',
+            banner_open: 'Open →',
+            banner_logged: 'sessions logged',
+            nav_sos: 'SOS',
+            nav_audio: 'Audio / Hypno',
+            nav_body: 'Body & CBT',
+            nav_card: 'Card & Report',
+            test_audio_btn: '🔔 Test Audio',
+            test_audio_ok: 'Audio test played • Master Volume:',
+            breath_title: 'Breathing Stabilization',
+            breath_sub: 'Lower heart rate & activate vagus nerve in 2–3 minutes',
+            sound_on: '🔔 Sound: ON',
+            sound_off: '🔕 Sound: OFF',
+            preset_sigh_t: 'Physiological Sigh',
+            preset_sigh_d: '4s inhale + 2s top-up + 6s exhale',
+            preset_box_t: 'Box Breathing 4-4-4-4',
+            preset_box_d: 'Acute anxiety, focus & control',
+            preset_sleep_t: 'Down-Regulation 4-7-8',
+            preset_sleep_d: 'Release hypertonus before sleep',
+            breath_ready: 'Ready',
+            breath_start: '▶ Start Breathing',
+            breath_stop: '⏸ Finish & Log',
+            cycles_lbl: 'Cycles:',
+            emdr_title: 'EMDR Bilateral Stimulator',
+            emdr_sub: 'Bilateral stimulation to reduce acute stress & flashbacks',
+            emdr_hint: '🎧 Stereo L/R + Haptic',
+            sud_before: 'Distress BEFORE (SUD):',
+            sud_after: 'Distress AFTER (SUD):',
+            emdr_speed: 'Speed:',
+            emdr_audio_on: '🔊 L/R: ON',
+            emdr_audio_off: '🔇 L/R: OFF',
+            emdr_vibro_on: '📳 Haptic: ON',
+            emdr_vibro_off: '📴 Haptic: OFF',
+            emdr_start: '▶ Start Set (30 sec)',
+            emdr_stop: '⏹ Stop Set',
+            log_sud_btn: 'Log SUD',
+            ground_title: 'Grounding «5–4–3–2–1»',
+            ground_sub: 'Return from anxiety to safety «here and now»',
+            reset_btn: 'Reset',
+            neuro_title: 'Neuro-Rhythm & Silence Generator',
+            neuro_sub: 'Binaural-isochronic waves (280–432 Hz) + brown noise',
+            neuro_off: 'Off',
+            neuro_on: 'Active:',
+            wave_delta_t: 'Delta (2.5 Hz)',
+            wave_delta_tag: 'SLEEP',
+            wave_delta_d: 'Deep CNS recovery & falling asleep',
+            wave_theta_t: 'Theta (6.0 Hz)',
+            wave_theta_tag: 'PAIN RELIEF',
+            wave_theta_d: 'Hypnotic calm & pain reduction',
+            wave_alpha_t: 'Alpha (10.0 Hz)',
+            wave_alpha_tag: 'RELAX',
+            wave_alpha_d: 'Relieve spasticity & hypervigilance',
+            tone_vol: 'Rhythm Volume:',
+            noise_vol: 'Brown Noise:',
+            isochronic_lbl: 'iPhone Speaker Mode (no headphones):',
+            iso_on: '🔊 Isochronic Pulse: ON',
+            iso_off: '🎧 Pure Stereo: OFF',
+            sleep_timer_lbl: 'Auto-fade Sleep Timer:',
+            timer_off: 'No timer',
+            timer_5: '5 minutes',
+            timer_15: '15 minutes',
+            timer_30: '30 minutes',
+            neuro_start: '▶ Start Neuro-Audio',
+            neuro_stop: '⏹ Stop & Log Session',
+            hypno_title: 'Ericksonian Self-Hypnosis',
+            hypno_sub: 'Soft calm voice, gender choice & 432 Hz harmonic drone',
+            hypno_opt_pain: '1. Pain & Spasticity Relief during Physical Rehab',
+            hypno_opt_sleep: '2. Deep Sleep & PTSD Nightmare Shield',
+            hypno_opt_concussion: '3. Post-Concussion / Sensory Overload Reset',
+            hypno_opt_anchor: '4. Inner Safety Anchor & Resilience',
+            voice_gender: 'Voice Gender:',
+            female_lbl: 'Female',
+            male_lbl: 'Male',
+            voice_pace: 'Pace:',
+            voice_timbre: 'Timbre:',
+            voice_auto: 'Auto-select softest voice',
+            step_of: 'Step {a} of {b}',
+            prev_btn: '← Back',
+            next_btn: 'Next →',
+            auto_on: '▶ Auto-Pace (15s)',
+            auto_off: '⏸ Stop Auto-Pace',
+            voice_on: '🗣 Voice: ON',
+            voice_off: '🔇 Voice: OFF',
+            body_title: 'Body Map, Spasticity & Phantom Sensations',
+            body_sub: 'Select projection and tap an anatomical zone to log into your card',
+            body_front: 'Front',
+            body_back: 'Back',
+            phantom_btn: '⚡ Phantom Limb',
+            zone_lbl: 'Selected anatomical zone:',
+            pain_lvl_lbl: 'Pain / spasticity intensity:',
+            sensation_type_lbl: 'Sensation type:',
+            save_symptom_btn: '💾 Log Symptom to Personal Card',
+            cbt_title: 'CBT Trigger & Grounding Analyzer',
+            cbt_sub: 'Separate facts from anxious autopilot',
+            cbt_q1: '1. Situation or trigger:',
+            cbt_q1_ph: 'E.g., loud noise or difficult conversation...',
+            cbt_q2: '2. Automatic thought:',
+            cbt_q2_ph: 'E.g., «I am losing control»...',
+            cbt_q3: '3. Primary emotion:',
+            cbt_int: 'Emotion intensity:',
+            cbt_q4: '4. Realistic response / grounding fact:',
+            cbt_q4_ph: 'E.g., «I am safe right now, this is just a CNS reflex. I will do 3 breathing cycles».',
+            save_cbt_btn: '✅ Save CBT Entry to Card',
+            irt_title: 'Nightmare Rescripting (IRT)',
+            irt_sub: 'Rewrite a distressing dream into a safe ending and anchor it',
+            irt_plot_ph: 'Briefly: what dream plot distresses you?',
+            irt_safe_ph: 'New safe dream ending...',
+            save_irt_btn: '🛡 Anchor New Dream Ending',
+            scr_title: 'Express CNS Load Screening',
+            scr_log_btn: '+ Log to Card',
+            scr_sub: 'Quick self-check (not a medical diagnosis)',
+            scr_q1: '1. Anxiety, hypervigilance, and inner tension:',
+            scr_q2: '2. Emotional and physical burnout, exhaustion:',
+            scr_q3: '3. Sleep disruption, awakenings, or nightmares:',
+            scr_q4: '4. Physical pain, muscle spasticity, or headache:',
+            full_card_title: 'Personal Card & Doctor Report',
+            full_card_sub: 'Automatic chronological log of all sessions & metrics',
+            edit_profile_btn: '✎ Profile',
+            dl_html_btn: 'Doctor Form (.HTML)',
+            dl_txt_btn: 'Download .TXT',
+            copy_report_btn: 'Copy Report',
+            session_log_title: 'Chronological Session Log:',
+            wipe_data_btn: '🗑 Clear All Data from Device (100% Anonymity)',
+            onb_title: 'Personal Rehabilitation Card',
+            onb_sub: 'Create your card for automatic session logging & doctor export',
+            onb_privacy: 'All records are saved locally on your device and encrypted Telegram CloudStorage. You can export a structured clinical report for your doctor or therapist anytime.',
+            callsign_lbl: 'Callsign / Code:',
+            callsign_ph: 'E.g., Falcon / Code-07',
+            status_lbl: 'Status:',
+            init_symp_lbl: 'Initial symptoms & focus:',
+            base_pain: 'Pain:',
+            base_anxiety: 'Anxiety:',
+            base_sleep: 'Sleep Quality:',
+            base_energy: 'Energy:',
+            save_onb_btn: '✅ Save Card & Begin',
+            crisis_title: 'Free 24/7 Crisis Support',
+            crisis_desc: 'If you are experiencing an acute crisis, flashback, or thoughts of self-harm — please call 24/7 crisis support specialists:',
+            hotline_1: '🇺🇦 Ukraine Government Hotline (Line 5 — Veterans & Military)',
+            hotline_2: '🇺🇦 Lifeline Ukraine — Suicide Prevention & Crisis Support',
+            hotline_3: '🚑 Emergency Medical & Rescue Services',
+            crisis_sos_btn: '🫁 Go to Breathing & 5-4-3-2-1 Grounding',
+            statuses: [
+              'Military in Rehab',
+              'Veteran',
+              'Civilian',
+              'Specialist'
+            ],
+            symptoms: [
+              'Pain / spasticity',
+              'Phantom sensations',
+              'Anxiety / panic',
+              'Insomnia / nightmares',
+              'Concussion / overload',
+              'Burnout'
+            ],
+            zones: {
+              head: 'Head & Neck',
+              chest: 'Chest',
+              abdomen: 'Abdomen / Back',
+              pelvis: 'Pelvis / Hips',
+              arms: 'Shoulders & Arms',
+              legs: 'Legs & Feet',
+              phantom: 'Phantom Limb'
+            },
+            sensations: ['Pain', 'Spasm', 'Phantom', 'Tension'],
+            emotions: ['Anxiety / Fear', 'Anger / Irritation', 'Helplessness / Apathy', 'Guilt', 'Tension'],
+            breath_phases: {
+              inhale_nose: 'Inhale (Nose)',
+              inhale_more: 'Top-up Inhale',
+              exhale_slow: 'Slow Exhale',
+              inhale: 'Inhale',
+              hold: 'Hold',
+              exhale: 'Exhale',
+              pause: 'Pause',
+              inhale_quiet: 'Quiet Inhale',
+              exhale_long: 'Long Exhale'
+            },
+            grounding: [
+              { count: 5, title: '5 things I can see right now', hint: 'Look around and name 5 neutral objects nearby' },
+              { count: 4, title: '4 physical sensations & support points', hint: 'Feet on floor, back support, clothing fabric, warmth' },
+              { count: 3, title: '3 sounds I can hear', hint: 'Distant background, your breathing, quiet sounds nearby' },
+              { count: 2, title: '2 scents around', hint: 'Fresh air, tea, wood, or neutral room scent' },
+              { count: 1, title: '1 calm action or sip of water', hint: 'Drop your shoulders down and take a slow exhale' }
+            ],
+            hypno_scripts: {
+              pain: [
+                { phase: 'Induction', text: 'Settle as comfortably as possible right now. Allow your body to rest against the surface beneath you without forcing any immediate change.' },
+                { phase: 'Calm Anchor Point', text: 'Notice a part of your body that feels calm and neutral. Feel its steady temperature and solid support.' },
+                { phase: 'Warmth Metaphor', text: 'Imagine a gentle, safe warmth spreading from that calm area. Like warm water or soft sunlight.' },
+                { phase: 'Releasing Spasticity', text: 'With each slow exhale, this warmth softly surrounds tight muscles and phantom signals. It dissolves tension and softens the edges of pain.' },
+                { phase: 'Recalibration', text: 'Your nervous system receives a clear message: danger has passed. It is safe to turn down the volume of pain impulses.' },
+                { phase: 'Completion', text: 'Keep this sense of inner space and ease in your body. Whenever you are ready, take a calm breath and open your eyes.' }
+              ],
+              sleep: [
+                { phase: 'Grounding', text: 'Right now you are in a place where you can stand down from inner watch duty. You are allowed to rest and restore your strength.' },
+                { phase: 'Slow Rhythm', text: 'Let every exhale become slightly longer than the inhale. With each breath out, excess tension leaves your shoulders, jaw, and eyes.' },
+                { phase: 'Safe Perimeter', text: 'Imagine a space of complete peace and protection. A quiet forest cabin, a calm shore, or a room with strong walls.' },
+                { phase: 'Nightmare Shield', text: 'Your brain and body are allowed to recover deeply during sleep. Distant sounds no longer require an immediate reaction.' },
+                { phase: 'Deep Rest', text: 'With each second, your body becomes pleasantly heavy and warm. Breathing is steady, calm, and deep.' },
+                { phase: 'Transition to Sleep', text: 'Let thoughts drift slowly like clouds in the night sky. Stay in this calm space for as long as you need.' }
+              ],
+              concussion: [
+                { phase: 'Sensory Quiet', text: 'Close your eyes and imagine dimming the brightness and volume of the outside world. Only quiet, gentle calm remains.' },
+                { phase: 'Cooling Relief', text: 'Imagine a light, refreshing coolness across your forehead and temples. Like clean mountain air easing fatigue and pressure.' },
+                { phase: 'Equilibrium', text: 'Feel solid support beneath your back and feet. The ground around you is still, steady, and holding you safely.' },
+                { phase: 'Neural Recovery', text: 'Every cell of your nervous system is resting from overload right now. Nothing needs to be solved or controlled.' },
+                { phase: 'Clarity', text: 'With each calm inhale, a sense of balance, quietness, and inner steadiness returns.' },
+                { phase: 'Completion', text: 'Rest in this quietness for a few more seconds. Then gently stretch and return to your natural rhythm.' }
+              ],
+              anchor: [
+                { phase: 'Ground Contact', text: 'Feel your feet on the floor and the weight of your body. You are here, alive, and connected to steady ground.' },
+                { phase: 'Inner Core', text: 'Recall a moment when you felt calm strength, clear mind, and quiet self-confidence.' },
+                { phase: 'Setting the Anchor', text: 'Gently press your thumb and index finger together. Anchor this feeling of resilience and inner protection into that touch.' },
+                { phase: 'Breath of Strength', text: 'Take a calm breath filling your chest. And on a long exhale, release any remaining tension.' },
+                { phase: 'Accessibility', text: 'Whenever you touch these fingers together and take a long exhale, this calm strength returns to you.' },
+                { phase: 'Integration', text: 'Release your fingers, feel warmth in your palms, and take one deep, peaceful breath.' }
+              ]
+            }
+          }
+        };
+
+        // ===================================================================
+        // 2. СТАН ДОДАТКУ, TELEGRAM SDK ТА ЗБЕРЕЖЕННЯ ДАНИХ
+        // ===================================================================
+        const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+        if (tg) {
+          try {
+            tg.ready();
+            tg.expand();
+            if (tg.setHeaderColor) tg.setHeaderColor('#081024');
+            if (tg.setBackgroundColor) tg.setBackgroundColor('#081024');
+          } catch (e) {}
+        }
+
+        function haptic(style = 'light') {
+          try {
+            if (tg && tg.HapticFeedback) {
+              if (style === 'selection') tg.HapticFeedback.selectionChanged();
+              else tg.HapticFeedback.impactOccurred(style);
+            }
+          } catch (e) {}
+        }
+
+        function showToast(msg) {
+          const box = document.getElementById('toastBox');
+          if (!box) return;
+          box.textContent = msg;
+          box.classList.remove('opacity-0');
+          clearTimeout(box._timer);
+          box._timer = setTimeout(() => box.classList.add('opacity-0'), 2600);
+        }
+
+        const STORAGE_KEY = 'neuro_opora_ua_final_v1';
+        let currentLang = 'uk';
+        let appState = {
+          lang: 'uk',
+          masterVol: 200,
+          voiceGender: 'female',
+          voiceRate: 0.80,
+          voiceURI: 'auto',
+          isochronic: true,
+          profile: {
+            created: false,
+            createdAt: '',
+            callsign: '',
+            statusIdx: 0,
+            symptomIndices: [],
+            basePain: 5,
+            baseAnxiety: 6,
+            baseSleep: 5,
+            baseEnergy: 5,
+          },
+          logs: [],
+          bodyEntries: [],
+          cbtEntries: [],
+          irtEntries: [],
+        };
+
+        function t(key) {
+          return (I18N[currentLang] && I18N[currentLang][key]) || I18N.uk[key] || key;
+        }
+
+        function loadState() {
+          try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+              const parsed = JSON.parse(saved);
+              appState = {
+                ...appState,
+                ...parsed,
+                profile: { ...appState.profile, ...(parsed.profile || {}) },
+              };
+              currentLang = appState.lang === 'en' ? 'en' : 'uk';
+            }
+          } catch (e) {}
+
+          try {
+            if (tg && tg.CloudStorage) {
+              tg.CloudStorage.getItem(STORAGE_KEY, (err, val) => {
+                if (!err && val) {
+                  try {
+                    const cloud = JSON.parse(val);
+                    if (cloud && cloud.profile) {
+                      appState = { ...appState, ...cloud, profile: { ...appState.profile, ...cloud.profile } };
+                      currentLang = appState.lang === 'en' ? 'en' : 'uk';
+                      refreshAllUI();
+                    }
+                  } catch (e) {}
+                }
+              });
+            }
+          } catch (e) {}
+        }
+
+        function saveState() {
+          appState.lang = currentLang;
+          const json = JSON.stringify(appState);
+          try { localStorage.setItem(STORAGE_KEY, json); } catch (e) {}
+          try {
+            if (tg && tg.CloudStorage && json.length < 4000) {
+              tg.CloudStorage.setItem(STORAGE_KEY, json);
+            }
+          } catch (e) {}
+        }
+
+        function appendSessionLog(category, title, details, metrics = '') {
+          const now = new Date();
+          const locale = currentLang === 'uk' ? 'uk-UA' : 'en-GB';
+          const ts = now.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' +
+            now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+
+          appState.logs.unshift({
+            id: Date.now() + Math.random(),
+            ts,
+            category,
+            title,
+            details,
+            metrics,
+          });
+          if (appState.logs.length > 150) appState.logs.pop();
+          saveState();
+          renderTopBanner();
+          renderCardTab();
+        }
+
+        // ===================================================================
+        // 3. iOS / iPHONE LOUDSPEAKER UNLOCK & MASTER AUDIO ENGINE (0–300%)
+        // ===================================================================
+        let sharedAudioCtx = null;
+        let masterGainNode = null;
+        let masterLimiterNode = null;
+        let iosAudioUnlocked = false;
+        let prevMasterVol = 200;
+
+        function getMasterGainMultiplier() {
+          return Math.max(0, Math.min(3.0, (appState.masterVol ?? 200) / 100));
+        }
+
+        function ensureAudioEngine() {
+          if (!sharedAudioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            sharedAudioCtx = new Ctx();
+
+            masterGainNode = sharedAudioCtx.createGain();
+            masterGainNode.gain.value = getMasterGainMultiplier();
+
+            masterLimiterNode = sharedAudioCtx.createDynamicsCompressor();
+            masterLimiterNode.threshold.value = -3.0;
+            masterLimiterNode.knee.value = 6.0;
+            masterLimiterNode.ratio.value = 14.0;
+            masterLimiterNode.attack.value = 0.002;
+            masterLimiterNode.release.value = 0.14;
+
+            masterGainNode.connect(masterLimiterNode);
+            masterLimiterNode.connect(sharedAudioCtx.destination);
+          }
+          return sharedAudioCtx;
+        }
+
+        function getAudioOutNode() {
+          ensureAudioEngine();
+          return masterGainNode;
+        }
+
+        function unlockIOSLoudspeaker() {
+          try {
+            if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+              navigator.audioSession.type = 'playback';
+            }
+          } catch (e) {}
+
+          const ctx = ensureAudioEngine();
+          if (!ctx) return;
+
+          if (ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+          }
+
+          if (!iosAudioUnlocked) {
+            try {
+              const silentBuf = ctx.createBuffer(1, 1, 22050);
+              const src = ctx.createBufferSource();
+              src.buffer = silentBuf;
+              src.connect(ctx.destination);
+              src.start(0);
+              iosAudioUnlocked = true;
+            } catch (e) {}
+          }
+        }
+
+        ['touchstart', 'pointerdown', 'click'].forEach((evt) => {
+          document.addEventListener(evt, unlockIOSLoudspeaker, { passive: true });
+        });
+
+        function updateMasterVolume(pct) {
+          appState.masterVol = Math.max(0, Math.min(300, Number(pct)));
+          document.getElementById('masterVolSlider').value = appState.masterVol;
+          document.getElementById('masterVolLabel').textContent = `${appState.masterVol}%`;
+          document.getElementById('btnMasterMute').textContent =
+            appState.masterVol === 0 ? '🔇' : (appState.masterVol > 150 ? '📢' : '🔊');
+
+          if (masterGainNode && sharedAudioCtx) {
+            try {
+              masterGainNode.gain.setTargetAtTime(getMasterGainMultiplier(), sharedAudioCtx.currentTime, 0.02);
+            } catch (e) {
+              masterGainNode.gain.value = getMasterGainMultiplier();
+            }
+          }
+          saveState();
+        }
+
+        // Трьохнотний гармонічний акорд (432Hz, 540Hz, 648Hz) — чудово чути на динаміку iPhone
+        function playHarmonicChord(freqs = [432, 540, 648], duration = 0.9) {
+          try {
+            unlockIOSLoudspeaker();
+            const ctx = ensureAudioEngine();
+            const out = getAudioOutNode();
+            if (!ctx || !out) return;
+
+            const now = ctx.currentTime;
+            freqs.forEach((f, idx) => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = idx === 0 ? 'triangle' : 'sine';
+              osc.frequency.setValueAtTime(f, now + idx * 0.08);
+
+              gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+              gain.gain.linearRampToValueAtTime(0.16, now + idx * 0.08 + 0.04);
+              gain.gain.exponentialRampToValueAtTime(0.0008, now + idx * 0.08 + duration);
+
+              osc.connect(gain);
+              gain.connect(out);
+              osc.start(now + idx * 0.08);
+              osc.stop(now + idx * 0.08 + duration + 0.05);
+            });
+          } catch (e) {}
+        }
+
+        function playSingleTone(freq = 396, dur = 0.55) {
+          playHarmonicChord([freq, freq * 1.5], dur);
+        }
+
+        // ===================================================================
+        // 4. МОДУЛЬ 1: ДИХАННЯ, EMDR ТА ЗАЗЕМЛЕННЯ 5-4-3-2-1
+        // ===================================================================
+        const BREATH_PRESETS = {
+          sigh: [
+            { key: 'inhale_nose', sec: 4.0, scale: 1.44, freq: 330 },
+            { key: 'inhale_more', sec: 2.0, scale: 1.66, freq: 396 },
+            { key: 'exhale_slow', sec: 6.0, scale: 0.92, freq: 288 },
+          ],
+          box: [
+            { key: 'inhale', sec: 4.0, scale: 1.56, freq: 330 },
+            { key: 'hold', sec: 4.0, scale: 1.56, freq: 396 },
+            { key: 'exhale', sec: 4.0, scale: 0.92, freq: 294 },
+            { key: 'pause', sec: 4.0, scale: 0.92, freq: 280 },
+          ],
+          sleep: [
+            { key: 'inhale_quiet', sec: 4.0, scale: 1.56, freq: 320 },
+            { key: 'hold', sec: 7.0, scale: 1.56, freq: 360 },
+            { key: 'exhale_long', sec: 8.0, scale: 0.90, freq: 280 },
+          ],
+        };
+
+        let activeBreathPreset = 'sigh';
+        let breathRunning = false;
+        let breathSoundOn = true;
+        let breathRaf = null;
+        let breathStepIndex = 0;
+        let breathStepStart = 0;
+        let breathTotalStart = 0;
+        let breathCyclesDone = 0;
+
+        function setBreathPreset(key) {
+          haptic('selection');
+          activeBreathPreset = key;
+          document.querySelectorAll('.breath-preset-btn').forEach((btn) => {
+            const isSel = btn.getAttribute('data-breath-preset') === key;
+            btn.className = isSel
+              ? 'breath-preset-btn p-2.5 rounded-xl border-2 border-sky-400 bg-sky-500/15 text-left transition'
+              : 'breath-preset-btn p-2.5 rounded-xl border border-navy-700 bg-navy-800 hover:bg-navy-700 text-left transition';
+          });
+          if (breathRunning) {
+            stopBreathSession(false);
+            startBreathSession();
+          }
+        }
+
+        function startBreathSession() {
+          unlockIOSLoudspeaker();
+          breathRunning = true;
+          breathStepIndex = 0;
+          breathCyclesDone = 0;
+          document.getElementById('breathCyclesVal').textContent = '0';
+          breathStepStart = performance.now();
+          breathTotalStart = performance.now();
+          document.getElementById('btnBreathStartStop').textContent = t('breath_stop');
+          cueBreathStep();
+          runBreathLoop();
+        }
+
+        function stopBreathSession(shouldLog = true) {
+          if (!breathRunning) return;
+          breathRunning = false;
+          cancelAnimationFrame(breathRaf);
+
+          const durSec = Math.round((performance.now() - breathTotalStart) / 1000);
+          if (shouldLog && durSec >= 5) {
+            appendSessionLog(
+              'BREATH',
+              `${t('breath_title')}: ${t(`preset_${activeBreathPreset}_t`)}`,
+              currentLang === 'uk' ? `Тривалість: ${durSec} сек` : `Duration: ${durSec} sec`,
+              currentLang === 'uk' ? `Циклів: ${breathCyclesDone}` : `Cycles: ${breathCyclesDone}`
+            );
+            showToast(currentLang === 'uk' ? '✅ Дихальну практику записано у картку' : '✅ Breathing session logged to card');
+          }
+
+          document.getElementById('btnBreathStartStop').textContent = t('breath_start');
+          document.getElementById('breathPhaseLabel').textContent = t('breath_ready');
+          document.getElementById('breathSecondsLabel').textContent = '0.0 с';
+          document.getElementById('breathCircle').style.transform = 'scale(1)';
+        }
+
+        function cueBreathStep() {
+          const step = BREATH_PRESETS[activeBreathPreset][breathStepIndex];
+          haptic('light');
+          if (breathSoundOn) playSingleTone(step.freq, 0.5);
+        }
+
+        function runBreathLoop() {
+          if (!breathRunning) return;
+          const now = performance.now();
+          const steps = BREATH_PRESETS[activeBreathPreset];
+          const cur = steps[breathStepIndex];
+          const elapsed = (now - breathStepStart) / 1000;
+
+          if (elapsed >= cur.sec) {
+            breathStepIndex++;
+            if (breathStepIndex >= steps.length) {
+              breathStepIndex = 0;
+              breathCyclesDone++;
+              document.getElementById('breathCyclesVal').textContent = String(breathCyclesDone);
+            }
+            breathStepStart = now;
+            cueBreathStep();
+          } else {
+            const rem = Math.max(0, cur.sec - elapsed);
+            const prog = elapsed / cur.sec;
+            const prev = steps[(breathStepIndex - 1 + steps.length) % steps.length];
+            const startScale = (breathCyclesDone === 0 && breathStepIndex === 0) ? 1.0 : prev.scale;
+            const scaleNow = startScale + (cur.scale - startScale) * prog;
+
+            document.getElementById('breathPhaseLabel').textContent = I18N[currentLang].breath_phases[cur.key];
+            document.getElementById('breathSecondsLabel').textContent = `${rem.toFixed(1)} ${currentLang === 'uk' ? 'с' : 's'}`;
+            document.getElementById('breathCircle').style.transform = `scale(${scaleNow.toFixed(3)})`;
+          }
+          breathRaf = requestAnimationFrame(runBreathLoop);
+        }
+
+        // --- EMDR / ДПДГ ---
+        let emdrRunning = false;
+        let emdrAudioOn = true;
+        let emdrVibroOn = true;
+        let emdrRaf = null;
+        let emdrStartTs = 0;
+        let emdrLastEdge = 0;
+
+        function playEmdrPulse(pan) {
+          if (emdrVibroOn) haptic('light');
+          if (!emdrAudioOn) return;
+          try {
+            unlockIOSLoudspeaker();
+            const ctx = ensureAudioEngine();
+            const out = getAudioOutNode();
+            if (!ctx || !out) return;
+
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const panner = ctx.createStereoPanner();
+            const gain = ctx.createGain();
+
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(pan < 0 ? 320 : 384, now);
+            panner.pan.setValueAtTime(pan, now);
+
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.22, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+            osc.connect(panner);
+            panner.connect(gain);
+            gain.connect(out);
+            osc.start(now);
+            osc.stop(now + 0.18);
+          } catch (e) {}
+        }
+
+        function startEmdrSet() {
+          unlockIOSLoudspeaker();
+          emdrRunning = true;
+          emdrStartTs = performance.now();
+          emdrLastEdge = 0;
+          document.getElementById('btnEmdrStartStop').textContent = t('emdr_stop');
+          runEmdrLoop();
+        }
+
+        function stopEmdrSet(completed = false) {
+          emdrRunning = false;
+          cancelAnimationFrame(emdrRaf);
+          document.getElementById('btnEmdrStartStop').textContent = t('emdr_start');
+          document.getElementById('emdrCountdown').textContent = currentLang === 'uk' ? '30с' : '30s';
+          document.getElementById('emdrDot').style.left = '24px';
+
+          if (completed) {
+            const b = document.getElementById('sudBeforeSlider').value;
+            const a = document.getElementById('sudAfterSlider').value;
+            appendSessionLog(
+              'EMDR',
+              t('emdr_title'),
+              currentLang === 'uk' ? 'Білатеральний сет 30 сек' : 'Bilateral 30s set',
+              `SUD: ${b}/10 → ${a}/10`
+            );
+            showToast(currentLang === 'uk' ? '✅ Сет EMDR записано у картку' : '✅ EMDR set logged to card');
+          }
+        }
+
+        function runEmdrLoop() {
+          if (!emdrRunning) return;
+          const elapsed = (performance.now() - emdrStartTs) / 1000;
+          if (elapsed >= 30) {
+            stopEmdrSet(true);
+            return;
+          }
+
+          document.getElementById('emdrCountdown').textContent = `${Math.ceil(30 - elapsed)}${currentLang === 'uk' ? 'с' : 's'}`;
+          const hz = parseFloat(document.getElementById('emdrSpeedSlider').value) || 1.1;
+          const wave = Math.sin(elapsed * Math.PI * 2 * hz);
+
+          const dot = document.getElementById('emdrDot');
+          const maxLeft = Math.max(40, dot.parentElement.clientWidth - 54);
+          dot.style.left = `${12 + ((wave + 1) / 2) * maxLeft}px`;
+
+          if (wave > 0.92 && emdrLastEdge !== 1) {
+            emdrLastEdge = 1;
+            playEmdrPulse(0.85);
+          } else if (wave < -0.92 && emdrLastEdge !== -1) {
+            emdrLastEdge = -1;
+            playEmdrPulse(-0.85);
+          }
+          emdrRaf = requestAnimationFrame(runEmdrLoop);
+        }
+
+        // --- Заземлення 5-4-3-2-1 ---
+        let groundFlags = [false, false, false, false, false];
+
+        function renderGrounding() {
+          const box = document.getElementById('groundingContainer');
+          const list = I18N[currentLang].grounding;
+          box.innerHTML = '';
+
+          list.forEach((item, idx) => {
+            const done = groundFlags[idx];
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `w-full p-3 rounded-xl border text-left flex items-center gap-3 transition ${
+              done
+                ? 'bg-sky-500/15 border-sky-400/50 text-sky-200'
+                : 'bg-navy-800 border-navy-700 text-slate-200 hover:bg-navy-700'
+            }`;
+            btn.innerHTML = `
+              <div class="w-8 h-8 rounded-lg font-mono font-extrabold text-sm flex items-center justify-center shrink-0 ${
+                done ? 'bg-wheat-400 text-navy-950' : 'bg-navy-950 text-sky-300 border border-navy-700'
+              }">${done ? '✓' : item.count}</div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold ${done ? 'line-through opacity-80' : 'text-white'}">${item.title}</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">${item.hint}</div>
+              </div>
+            `;
+            btn.addEventListener('click', () => {
+              haptic('selection');
+              groundFlags[idx] = !groundFlags[idx];
+              renderGrounding();
+              if (groundFlags.every(Boolean)) {
+                appendSessionLog(
+                  'GROUND',
+                  t('ground_title'),
+                  currentLang === 'uk' ? 'Повний цикл сенсорного заземлення' : 'Full sensory grounding cycle',
+                  '5-4-3-2-1 ✓'
+                );
+                showToast(currentLang === 'uk' ? '✅ Заземлення записано у картку' : '✅ Grounding logged to card');
+              }
+            });
+            box.appendChild(btn);
+          });
+        }
+
+        // ===================================================================
+        // 5. МОДУЛЬ 2: НЕЙРО-АУДІО (280–432 ГЦ + ІЗОХРОННИЙ LFO) ТА САМОГІПНОЗ
+        // ===================================================================
+        // Несучі частоти 288–324 Гц + гармоніка 432 Гц чудово відтворюються навіть маленьким динаміком iPhone!
+        const NEURO_WAVES = {
+          delta: { carrier: 288.0, diff: 2.5 },
+          theta: { carrier: 300.0, diff: 6.0 },
+          alpha: { carrier: 320.0, diff: 10.0 },
+        };
+
+        let activeWave = 'delta';
+        let neuroActive = false;
+        let neuroGraph = null;
+        let neuroStartTime = 0;
+        let neuroTimerId = null;
+
+        function setNeuroWave(waveKey) {
+          haptic('selection');
+          activeWave = waveKey;
+          document.querySelectorAll('.neuro-wave-btn').forEach((btn) => {
+            const isSel = btn.getAttribute('data-wave') === waveKey;
+            btn.className = isSel
+              ? 'neuro-wave-btn p-3 rounded-xl border-2 border-sky-400 bg-sky-500/15 text-left transition'
+              : 'neuro-wave-btn p-3 rounded-xl border border-navy-700 bg-navy-800 hover:bg-navy-700 text-left transition';
+          });
+
+          if (neuroActive && neuroGraph && sharedAudioCtx) {
+            const cfg = NEURO_WAVES[waveKey];
+            const now = sharedAudioCtx.currentTime;
+            neuroGraph.oscL.frequency.setTargetAtTime(cfg.carrier, now, 0.15);
+            neuroGraph.oscR.frequency.setTargetAtTime(cfg.carrier + cfg.diff, now, 0.15);
+            neuroGraph.harmOsc.frequency.setTargetAtTime(432.0, now, 0.15);
+            neuroGraph.lfoOsc.frequency.setTargetAtTime(cfg.diff, now, 0.15);
+            document.getElementById('neuroBadge').textContent = `${t('neuro_on')} ${t(`wave_${waveKey}_t`)}`;
+          }
+        }
+
+        function startNeuroGenerator() {
+          unlockIOSLoudspeaker();
+          const ctx = ensureAudioEngine();
+          const out = getAudioOutNode();
+          if (!ctx || !out) return;
+
+          const cfg = NEURO_WAVES[activeWave];
+          const now = ctx.currentTime;
+
+          const oscL = ctx.createOscillator();
+          const oscR = ctx.createOscillator();
+          const harmOsc = ctx.createOscillator();
+          const panL = ctx.createStereoPanner();
+          const panR = ctx.createStereoPanner();
+          const harmGain = ctx.createGain();
+          const toneGain = ctx.createGain();
+
+          // Ізохронна LFO-модуляція амплітуди (чутно ритм на динаміку iPhone без навушників)
+          const lfoOsc = ctx.createOscillator();
+          const lfoDepthGain = ctx.createGain();
+          const pulseGain = ctx.createGain();
+
+          oscL.type = 'sine';
+          oscR.type = 'sine';
+          harmOsc.type = 'triangle';
+
+          oscL.frequency.setValueAtTime(cfg.carrier, now);
+          oscR.frequency.setValueAtTime(cfg.carrier + cfg.diff, now);
+          harmOsc.frequency.setValueAtTime(432.0, now);
+
+          panL.pan.setValueAtTime(-0.9, now);
+          panR.pan.setValueAtTime(0.9, now);
+          harmGain.gain.setValueAtTime(0.22, now);
+
+          lfoOsc.type = 'sine';
+          lfoOsc.frequency.setValueAtTime(cfg.diff, now);
+          lfoDepthGain.gain.setValueAtTime(appState.isochronic ? 0.36 : 0.0, now);
+          pulseGain.gain.setValueAtTime(0.72, now);
+
+          lfoOsc.connect(lfoDepthGain);
+          lfoDepthGain.connect(pulseGain.gain);
+
+          const tVol = parseInt(document.getElementById('toneVolSlider').value, 10) / 100;
+          toneGain.gain.setValueAtTime(0.001, now);
+          toneGain.gain.linearRampToValueAtTime(tVol * 0.34, now + 0.7);
+
+          oscL.connect(panL);
+          oscR.connect(panR);
+          harmOsc.connect(harmGain);
+
+          panL.connect(pulseGain);
+          panR.connect(pulseGain);
+          harmGain.connect(pulseGain);
+
+          pulseGain.connect(toneGain);
+          toneGain.connect(out);
+
+          // Теплий коричневий шум (підсилений у діапазоні 280–450 Гц для чіткого звучання)
+          const bufLen = ctx.sampleRate * 4;
+          const noiseBuf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+          const data = noiseBuf.getChannelData(0);
+          let last = 0;
+          for (let i = 0; i < bufLen; i++) {
+            const w = Math.random() * 2 - 1;
+            data[i] = (last + 0.03 * w) / 1.03;
+            last = data[i];
+            data[i] *= 3.5;
+          }
+
+          const noiseSrc = ctx.createBufferSource();
+          noiseSrc.buffer = noiseBuf;
+          noiseSrc.loop = true;
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(340, now);
+          filter.Q.setValueAtTime(0.65, now);
+
+          const noiseGain = ctx.createGain();
+          const nVol = parseInt(document.getElementById('noiseVolSlider').value, 10) / 100;
+          noiseGain.gain.setValueAtTime(0.001, now);
+          noiseGain.gain.linearRampToValueAtTime(nVol * 0.42, now + 0.7);
+
+          noiseSrc.connect(filter);
+          filter.connect(noiseGain);
+          noiseGain.connect(out);
+
+          oscL.start(now);
+          oscR.start(now);
+          harmOsc.start(now);
+          lfoOsc.start(now);
+          noiseSrc.start(now);
+
+          neuroGraph = { oscL, oscR, harmOsc, lfoOsc, lfoDepthGain, toneGain, noiseSrc, noiseGain };
+          neuroActive = true;
+          neuroStartTime = performance.now();
+
+          const btn = document.getElementById('btnNeuroStartStop');
+          btn.textContent = t('neuro_stop');
+          btn.className = 'w-full py-3 rounded-xl bg-wheat-400 hover:bg-wheat-300 text-navy-950 font-extrabold text-sm transition';
+
+          const badge = document.getElementById('neuroBadge');
+          badge.textContent = `${t('neuro_on')} ${t(`wave_${activeWave}_t`)}`;
+          badge.className = 'text-[11px] font-mono px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-400/45 text-sky-300';
+
+          scheduleSleepFade();
+        }
+
+        function stopNeuroGenerator(shouldLog = false) {
+          clearTimeout(neuroTimerId);
+          if (shouldLog && neuroActive) {
+            const sec = Math.round((performance.now() - neuroStartTime) / 1000);
+            if (sec >= 8) {
+              appendSessionLog(
+                'NEURO',
+                `${t('neuro_title')}: ${t(`wave_${activeWave}_t`)}`,
+                currentLang === 'uk' ? 'Бінаурально-ізохронна терапія + шум' : 'Binaural-isochronic therapy + noise',
+                currentLang === 'uk' ? `Тривалість: ${sec} сек` : `Duration: ${sec} sec`
+              );
+              showToast(currentLang === 'uk' ? '✅ Нейро-сеанс записано у картку' : '✅ Neuro session logged to card');
+            }
+          }
+
+          if (neuroGraph && sharedAudioCtx) {
+            try {
+              const now = sharedAudioCtx.currentTime;
+              const g = neuroGraph;
+              g.toneGain.gain.setTargetAtTime(0.0001, now, 0.2);
+              g.noiseGain.gain.setTargetAtTime(0.0001, now, 0.2);
+              setTimeout(() => {
+                try {
+                  g.oscL.stop();
+                  g.oscR.stop();
+                  g.harmOsc.stop();
+                  g.lfoOsc.stop();
+                  g.noiseSrc.stop();
+                } catch (e) {}
+              }, 600);
+            } catch (e) {}
+          }
+
+          neuroGraph = null;
+          neuroActive = false;
+          const btn = document.getElementById('btnNeuroStartStop');
+          btn.textContent = t('neuro_start');
+          btn.className = 'w-full py-3 rounded-xl bg-gradient-to-r from-sky-400 to-sky-500 hover:from-sky-300 hover:to-sky-400 text-navy-950 font-extrabold text-sm shadow-lg shadow-sky-500/20 transition';
+
+          const badge = document.getElementById('neuroBadge');
+          badge.textContent = t('neuro_off');
+          badge.className = 'text-[11px] font-mono px-2.5 py-1 rounded-lg bg-navy-800 border border-navy-700 text-slate-400';
+        }
+
+        function scheduleSleepFade() {
+          clearTimeout(neuroTimerId);
+          if (!neuroActive) return;
+          const mins = parseInt(document.getElementById('sleepTimerSelect').value, 10);
+          if (mins > 0) {
+            neuroTimerId = setTimeout(() => stopNeuroGenerator(true), mins * 60 * 1000);
+          }
+        }
+
+        // --- Ериксонівський самогіпноз (М'який голос + iOS Fallback Timer + Дрон 432 Гц) ---
+        let hypnoScriptKey = 'pain';
+        let hypnoStepIdx = 0;
+        let hypnoAutoId = null;
+        let hypnoVoiceOn = false;
+        let hypnoSequenceToken = 0;
+        let hypnoStepTimers = [];
+        let hypnoDroneNodes = null;
+        let availableVoices = [];
+
+        function loadAvailableVoices() {
+          if ('speechSynthesis' in window) {
+            availableVoices = window.speechSynthesis.getVoices() || [];
+            populateTimbreSelect();
+          }
+        }
+        if ('speechSynthesis' in window) {
+          loadAvailableVoices();
+          window.speechSynthesis.onvoiceschanged = loadAvailableVoices;
+        }
+
+        function populateTimbreSelect() {
+          const sel = document.getElementById('hypnoVoiceTimbreSelect');
+          if (!sel) return;
+          const prefix = currentLang === 'uk' ? 'uk' : 'en';
+          const filtered = availableVoices.filter((v) => v.lang && v.lang.toLowerCase().startsWith(prefix));
+          const list = filtered.length ? filtered : availableVoices;
+
+          sel.innerHTML = `<option value="auto">${t('voice_auto')}</option>`;
+          list.forEach((v) => {
+            const opt = document.createElement('option');
+            opt.value = v.voiceURI;
+            opt.textContent = `${v.name} (${v.lang})`;
+            sel.appendChild(opt);
+          });
+
+          if ([...sel.options].some((o) => o.value === appState.voiceURI)) {
+            sel.value = appState.voiceURI;
+          } else {
+            sel.value = 'auto';
+          }
+        }
+
+        function resolveBestHypnoVoice() {
+          if (!availableVoices.length && 'speechSynthesis' in window) {
+            availableVoices = window.speechSynthesis.getVoices() || [];
+          }
+          if (!availableVoices.length) return null;
+
+          if (appState.voiceURI && appState.voiceURI !== 'auto') {
+            const manual = availableVoices.find((v) => v.voiceURI === appState.voiceURI);
+            if (manual) return manual;
+          }
+
+          const prefix = currentLang === 'uk' ? 'uk' : 'en';
+          const langPool = availableVoices.filter((v) => v.lang && v.lang.toLowerCase().startsWith(prefix));
+          const pool = langPool.length ? langPool : availableVoices;
+
+          const femaleNames = ['lesya', 'olena', 'oksana', 'solomiya', 'natalia', 'samantha', 'ava', 'allison', 'victoria', 'karen', 'moira', 'fiona', 'aria', 'jenny', 'female', 'woman'];
+          const maleNames = ['ostap', 'maksym', 'taras', 'mykola', 'daniel', 'alex', 'arthur', 'oliver', 'guy', 'ryan', 'christopher', 'male', 'man'];
+          const targets = appState.voiceGender === 'male' ? maleNames : femaleNames;
+
+          const ranked = pool.map((v) => {
+            const n = v.name.toLowerCase();
+            let score = 0;
+            if (v.lang && v.lang.toLowerCase().startsWith(prefix)) score += 40;
+            if (n.includes('enhanced') || n.includes('premium') || n.includes('natural') || n.includes('neural') || n.includes('siri') || n.includes('google')) score += 25;
+            if (targets.some((kw) => n.includes(kw))) score += 30;
+            return { voice: v, score };
+          }).sort((a, b) => b.score - a.score);
+
+          return ranked[0] ? ranked[0].voice : null;
+        }
+
+        function startHypnoDrone() {
+          try {
+            unlockIOSLoudspeaker();
+            const ctx = ensureAudioEngine();
+            const out = getAudioOutNode();
+            if (!ctx || !out) return;
+            stopHypnoDrone();
+
+            const now = ctx.currentTime;
+            const osc1 = ctx.createOscillator();
+            const osc2 = ctx.createOscillator();
+            const filter = ctx.createBiquadFilter();
+            const gain = ctx.createGain();
+
+            osc1.type = 'sine';
+            osc2.type = 'triangle';
+            // Тепла заспокійлива гармоніка 288 Гц + 432 Гц
+            osc1.frequency.setValueAtTime(288.0, now);
+            osc2.frequency.setValueAtTime(432.0, now);
+
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(460, now);
+
+            gain.gain.setValueAtTime(0.0005, now);
+            gain.gain.linearRampToValueAtTime(0.055, now + 1.4);
+
+            osc1.connect(filter);
+            osc2.connect(filter);
+            filter.connect(gain);
+            gain.connect(out);
+
+            osc1.start(now);
+            osc2.start(now);
+            hypnoDroneNodes = { osc1, osc2, gain };
+          } catch (e) {}
+        }
+
+        function stopHypnoDrone() {
+          if (hypnoDroneNodes && sharedAudioCtx) {
+            try {
+              const now = sharedAudioCtx.currentTime;
+              const d = hypnoDroneNodes;
+              d.gain.gain.setTargetAtTime(0.0001, now, 0.35);
+              setTimeout(() => {
+                try { d.osc1.stop(); d.osc2.stop(); } catch (e) {}
+              }, 800);
+            } catch (e) {}
+          }
+          hypnoDroneNodes = null;
+        }
+
+        function clearHypnoSpeechTimers() {
+          hypnoSequenceToken++;
+          hypnoStepTimers.forEach((id) => clearTimeout(id));
+          hypnoStepTimers = [];
+          if ('speechSynthesis' in window) {
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+          }
+        }
+
+        // Озвучка кроку гіпнозу з розбиттям на фрази, паузами 800мс та iOS fallback-таймером
+        function speakHypnoStep(text) {
+          clearHypnoSpeechTimers();
+          if (!hypnoVoiceOn) return;
+
+          unlockIOSLoudspeaker();
+          if (!hypnoDroneNodes) startHypnoDrone();
+
+          // М'який дзвін співаючої чаші 432 Гц на початку нового кроку
+          playHarmonicChord([432, 648], 0.85);
+
+          const token = hypnoSequenceToken;
+          const phrases = text
+            .split(/(?<=[.!?])\s+/)
+            .map((p) => p.trim())
+            .filter(Boolean);
+
+          const chosenVoice = resolveBestHypnoVoice();
+
+          const runPhrase = (idx) => {
+            if (!hypnoVoiceOn || token !== hypnoSequenceToken || idx >= phrases.length) return;
+
+            const phrase = phrases[idx];
+            // Розрахунок часу фразування (запобіжник, якщо на iOS WKWebView не спрацює onend)
+            const fallbackMs = Math.max(3800, Math.round((phrase.length * 85) / (appState.voiceRate || 0.80)));
+            let advanced = false;
+
+            const advanceNext = () => {
+              if (advanced || !hypnoVoiceOn || token !== hypnoSequenceToken) return;
+              advanced = true;
+              const pauseTimer = setTimeout(() => {
+                runPhrase(idx + 1);
+              }, 800);
+              hypnoStepTimers.push(pauseTimer);
+            };
+
+            const fallbackTimer = setTimeout(advanceNext, fallbackMs);
+            hypnoStepTimers.push(fallbackTimer);
+
+            if ('speechSynthesis' in window) {
+              try {
+                const utter = new SpeechSynthesisUtterance(phrase);
+                utter.lang = currentLang === 'uk' ? 'uk-UA' : 'en-US';
+                if (chosenVoice) utter.voice = chosenVoice;
+                utter.rate = appState.voiceRate || 0.80;
+                utter.pitch = appState.voiceGender === 'male' ? 0.78 : 0.93;
+                utter.volume = appState.masterVol === 0 ? 0 : 1.0;
+
+                utter.onend = () => {
+                  clearTimeout(fallbackTimer);
+                  advanceNext();
+                };
+                utter.onerror = () => {
+                  clearTimeout(fallbackTimer);
+                  advanceNext();
+                };
+
+                window.speechSynthesis.speak(utter);
+              } catch (e) {}
+            }
+          };
+
+          runPhrase(0);
+        }
+
+        function renderHypnoView() {
+          const steps = I18N[currentLang].hypno_scripts[hypnoScriptKey];
+          const step = steps[hypnoStepIdx];
+          document.getElementById('hypnoStepLabel').textContent = t('step_of').replace('{a}', hypnoStepIdx + 1).replace('{b}', steps.length);
+          document.getElementById('hypnoPhaseBadge').textContent = step.phase;
+          document.getElementById('hypnoTextBox').textContent = step.text;
+          document.getElementById('hypnoProgressFill').style.width = `${Math.round(((hypnoStepIdx + 1) / steps.length) * 100)}%`;
+
+          if (hypnoVoiceOn) speakHypnoStep(step.text);
+        }
+
+        function updateGenderUI() {
+          const fBtn = document.getElementById('btnGenderFemale');
+          const mBtn = document.getElementById('btnGenderMale');
+          if (appState.voiceGender === 'female') {
+            fBtn.className = 'px-2.5 py-1.5 rounded-lg bg-sky-500/25 border border-sky-400 text-sky-200 font-bold transition';
+            mBtn.className = 'px-2.5 py-1.5 rounded-lg bg-navy-950 border border-navy-700 text-slate-400 hover:text-white font-bold transition';
+          } else {
+            mBtn.className = 'px-2.5 py-1.5 rounded-lg bg-wheat-400/25 border border-wheat-400 text-wheat-200 font-bold transition';
+            fBtn.className = 'px-2.5 py-1.5 rounded-lg bg-navy-950 border border-navy-700 text-slate-400 hover:text-white font-bold transition';
+          }
+        }
+
+        // ===================================================================
+        // 6. МОДУЛЬ 3: КАРТА ТІЛА, КПТ ТА РЕСКРИПТИНГ СНІВ
+        // ===================================================================
+        let activeZoneKey = 'head';
+        let bodyProjection = 'front';
+        let activeSensationIndices = [0];
+
+        function updateActiveZoneTitle() {
+          const dict = I18N[currentLang];
+          const base = dict.zones[activeZoneKey] || dict.zones.head;
+          const proj = activeZoneKey === 'phantom' ? '' : ` (${bodyProjection === 'front' ? dict.body_front : dict.body_back})`;
+          document.getElementById('activeZoneTitle').textContent = base + proj;
+        }
+
+        function renderSensationChips() {
+          const container = document.getElementById('sensationChips');
+          const list = I18N[currentLang].sensations;
+          container.innerHTML = '';
+
+          list.forEach((label, idx) => {
+            const active = activeSensationIndices.includes(idx);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = label;
+            btn.className = active
+              ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sky-500/25 text-sky-200 border border-sky-400/55'
+              : 'px-2.5 py-1 rounded-lg text-[11px] font-medium bg-navy-950 text-slate-400 border border-navy-700';
+            btn.addEventListener('click', () => {
+              haptic('selection');
+              if (activeSensationIndices.includes(idx)) {
+                activeSensationIndices = activeSensationIndices.filter((i) => i !== idx);
+              } else {
+                activeSensationIndices.push(idx);
+              }
+              renderSensationChips();
+            });
+            container.appendChild(btn);
+          });
+        }
+
+        function renderBodyRecent() {
+          const list = document.getElementById('bodyRecentList');
+          list.innerHTML = '';
+          appState.bodyEntries.slice(0, 8).forEach((entry) => {
+            const row = document.createElement('div');
+            row.className = 'p-2.5 rounded-xl bg-navy-800 border border-navy-700 flex items-center justify-between gap-2';
+            row.innerHTML = `
+              <div class="min-w-0">
+                <div class="font-bold text-white truncate">${entry.zone} <span class="text-slate-400 font-normal">(${entry.tags.join(', ')})</span></div>
+                <div class="text-[10px] font-mono text-slate-400">${entry.ts}</div>
+              </div>
+              <span class="px-2 py-1 rounded-lg font-mono text-xs font-bold shrink-0 ${
+                entry.pain >= 7 ? 'bg-rose-500/20 text-rose-300' : entry.pain >= 4 ? 'bg-wheat-400/20 text-wheat-300' : 'bg-sky-500/20 text-sky-300'
+              }">${entry.pain}/10</span>
+            `;
+            list.appendChild(row);
+          });
+        }
+
+        function renderCbtHistory() {
+          const box = document.getElementById('cbtHistoryList');
+          box.innerHTML = '';
+          appState.cbtEntries.slice(0, 6).forEach((item) => {
+            const el = document.createElement('div');
+            el.className = 'p-3 rounded-xl bg-navy-950 border border-navy-700 text-xs space-y-1';
+            el.innerHTML = `
+              <div class="flex justify-between text-[10px] font-mono text-slate-400">
+                <span>${item.ts}</span>
+                <span class="text-wheat-300">${item.emotion} (${item.intensity}%)</span>
+              </div>
+              <div class="text-slate-300"><strong>${currentLang === 'uk' ? 'Тригер' : 'Trigger'}:</strong> ${item.trigger}</div>
+              <div class="text-sky-300"><strong>${currentLang === 'uk' ? 'Опора' : 'Reframe'}:</strong> ${item.reframe}</div>
+            `;
+            box.appendChild(el);
+          });
+        }
+
+        function renderIrtHistory() {
+          const box = document.getElementById('irtHistoryList');
+          box.innerHTML = '';
+          appState.irtEntries.slice(0, 5).forEach((item) => {
+            const el = document.createElement('div');
+            el.className = 'p-2.5 rounded-xl bg-navy-950 border border-navy-700 text-xs';
+            el.innerHTML = `
+              <div class="text-slate-400 line-through">${item.plot}</div>
+              <div class="text-sky-300 font-semibold mt-0.5">🛡 ${item.safe}</div>
+            `;
+            box.appendChild(el);
+          });
+        }
+
+        // ===================================================================
+        // 7. МОДУЛЬ 4: ЕКСПРЕС-СКРИНІНГ, ОСОБИСТА КАРТКА ТА ВИПИСКА ЛІКАРЮ
+        // ===================================================================
+        function evaluateScreeningBox() {
+          const v1 = parseInt(document.getElementById('scrSlider1').value, 10);
+          const v2 = parseInt(document.getElementById('scrSlider2').value, 10);
+          const v3 = parseInt(document.getElementById('scrSlider3').value, 10);
+          const v4 = parseInt(document.getElementById('scrSlider4').value, 10);
+
+          document.getElementById('scrVal1').textContent = `${v1} / 4`;
+          document.getElementById('scrVal2').textContent = `${v2} / 4`;
+          document.getElementById('scrVal3').textContent = `${v3} / 4`;
+          document.getElementById('scrVal4').textContent = `${v4} / 4`;
+
+          const sum = v1 + v2 + v3 + v4;
+          const box = document.getElementById('screeningSummaryBox');
+          const isUa = currentLang === 'uk';
+
+          if (sum <= 5) {
+            box.className = 'p-3.5 rounded-xl bg-sky-500/15 border border-sky-400/40 text-slate-100 leading-relaxed';
+            box.innerHTML = isUa
+              ? `<strong>${sum}/16 (Помірний рівень):</strong> Нервова система у робочому тонусі. Підійде 5 хвилин Альфа-хвиль або дихання «Квадрат».`
+              : `<strong>${sum}/16 (Moderate Load):</strong> Nervous system is stable. 5 minutes of Alpha waves or Box Breathing is recommended.`;
+          } else if (sum <= 11) {
+            box.className = 'p-3.5 rounded-xl bg-wheat-400/15 border border-wheat-400/45 text-slate-100 leading-relaxed';
+            box.innerHTML = isUa
+              ? `<strong>${sum}/16 (Підвищене виснаження):</strong> Рекомендується протокол самогіпнозу для знеболення та релаксації (Тета 6 Гц) і регулярна фіксація сну.`
+              : `<strong>${sum}/16 (Elevated Fatigue):</strong> Theta (6 Hz) pain/relaxation self-hypnosis and regular sleep tracking are recommended.`;
+          } else {
+            box.className = 'p-3.5 rounded-xl bg-rose-500/20 border border-rose-400/45 text-slate-100 leading-relaxed';
+            box.innerHTML = isUa
+              ? `<strong>${sum}/16 (Високий рівень дистресу):</strong> Використайте SOS-стабілізацію зараз та передайте виписку з картки вашому лікарю або психотерапевту.`
+              : `<strong>${sum}/16 (High Distress):</strong> Use SOS stabilization now and share your card summary with your doctor or psychotherapist.`;
+          }
+        }
+
+        function renderTopBanner() {
+          const dict = I18N[currentLang];
+          const count = appState.logs.length;
+          document.getElementById('headerLogBadge').textContent = String(count);
+
+          const titleEl = document.getElementById('bannerCallsign');
+          const tagEl = document.getElementById('bannerStatusTag');
+          const detEl = document.getElementById('bannerDetails');
+          const openEl = document.getElementById('bannerOpenText');
+
+          if (!appState.profile.created) {
+            titleEl.textContent = dict.banner_empty_t;
+            tagEl.classList.add('hidden');
+            detEl.textContent = dict.banner_empty_d;
+            openEl.textContent = dict.banner_open;
+          } else {
+            titleEl.textContent = `🪪 ${appState.profile.callsign}`;
+            tagEl.textContent = dict.statuses[appState.profile.statusIdx] || dict.statuses[0];
+            tagEl.classList.remove('hidden');
+            detEl.textContent = `${count} ${dict.banner_logged}`;
+            openEl.textContent = dict.banner_open;
+          }
+        }
+
+        function renderCardTab() {
+          const dict = I18N[currentLang];
+          const p = appState.profile;
+          const isUa = currentLang === 'uk';
+          const sympNames = (p.symptomIndices || []).map((i) => dict.symptoms[i]).filter(Boolean);
+
+          const profBox = document.getElementById('cardProfileSummaryBox');
+          profBox.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-extrabold text-sm text-white">🪪 ${p.callsign || (isUa ? 'Анонімний профіль' : 'Anonymous Profile')}</div>
+              <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-mono text-[11px]">${dict.statuses[p.statusIdx] || dict.statuses[0]}</span>
+            </div>
+            <div class="text-slate-300"><strong>${isUa ? 'Запит на старті' : 'Initial Focus'}:</strong> ${sympNames.length ? sympNames.join(', ') : (isUa ? 'Не вказано' : 'Not specified')}</div>
+            <div class="font-mono text-[11px] text-wheat-300 pt-1">
+              ${dict.base_pain} ${p.basePain}/10 • ${dict.base_anxiety} ${p.baseAnxiety}/10 • ${dict.base_sleep} ${p.baseSleep}/10 • ${dict.base_energy} ${p.baseEnergy}/10
+            </div>
+          `;
+
+          document.getElementById('totalSessionsBadge').textContent = `${appState.logs.length}`;
+          const logBox = document.getElementById('chronologicalLogContainer');
+          logBox.innerHTML = '';
+
+          if (appState.logs.length === 0) {
+            logBox.innerHTML = `<div class="text-center text-slate-500 py-5 text-xs">${isUa ? 'Виконайте будь-яку практику — запис з\'явиться тут автоматично.' : 'Complete any practice — your entry will appear here automatically.'}</div>`;
+            return;
+          }
+
+          appState.logs.forEach((item) => {
+            const card = document.createElement('div');
+            card.className = 'p-3 rounded-xl bg-navy-950 border border-navy-700 text-xs space-y-1';
+            card.innerHTML = `
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-sky-500/20 text-sky-300 border border-sky-400/35">${item.category}</span>
+                <span class="text-[10px] font-mono text-slate-400">${item.ts}</span>
+              </div>
+              <div class="font-bold text-white">${item.title}</div>
+              <div class="text-slate-300">${item.details}</div>
+              ${item.metrics ? `<div class="font-mono text-[11px] text-wheat-300">${item.metrics}</div>` : ''}
+            `;
+            logBox.appendChild(card);
+          });
+        }
+
+        function generatePlainTextReport() {
+          const dict = I18N[currentLang];
+          const p = appState.profile;
+          const isUa = currentLang === 'uk';
+          const sympNames = (p.symptomIndices || []).map((i) => dict.symptoms[i]).filter(Boolean);
+
+          const lines = isUa ? [
+            '====================================================================',
+            '  МЕДИКО-ПСИХОЛОГІЧНА ВИПИСКА САМОРЕГУЛЯЦІЇ (НЕЙРО-ОПОРА UA)',
+            '====================================================================',
+            `Дата формування: ${new Date().toLocaleString('uk-UA')}`,
+            `Пацієнт / Позивний: ${p.callsign || 'Анонімний профіль'}`,
+            `Статус: ${dict.statuses[p.statusIdx] || dict.statuses[0]}`,
+            `Початкові симптоми: ${sympNames.length ? sympNames.join(', ') : 'Не вказано'}`,
+            `Базові показники: Біль ${p.basePain}/10 | Тривога ${p.baseAnxiety}/10 | Сон ${p.baseSleep}/10 | Ресурс ${p.baseEnergy}/10`,
+            `Всього зафіксовано практик: ${appState.logs.length}`,
+            '',
+            '--- ХРОНОЛОГІЯ СЕАНСІВ ТА ДИНАМІКА СТАНУ ---',
+          ] : [
+            '====================================================================',
+            '  MEDICAL & PSYCHOLOGICAL SELF-REGULATION REPORT (NEURO-OPORA UA)',
+            '====================================================================',
+            `Generated: ${new Date().toLocaleString('en-GB')}`,
+            `Patient / Callsign: ${p.callsign || 'Anonymous Profile'}`,
+            `Status: ${dict.statuses[p.statusIdx] || dict.statuses[0]}`,
+            `Initial Symptoms: ${sympNames.length ? sympNames.join(', ') : 'Not specified'}`,
+            `Baseline Metrics: Pain ${p.basePain}/10 | Anxiety ${p.baseAnxiety}/10 | Sleep ${p.baseSleep}/10 | Energy ${p.baseEnergy}/10`,
+            `Total Logged Sessions: ${appState.logs.length}`,
+            '',
+            '--- CHRONOLOGICAL SESSION & SYMPTOM LOG ---',
+          ];
+
+          if (appState.logs.length === 0) {
+            lines.push(isUa ? 'Записів ще немає.' : 'No entries logged yet.');
+          } else {
+            appState.logs.forEach((l, i) => {
+              lines.push(`${i + 1}. [${l.ts}] [${l.category}] ${l.title}`);
+              lines.push(`   ${l.details}${l.metrics ? ' | ' + l.metrics : ''}`);
+            });
+          }
+
+          return lines.join('\n');
+        }
+
+        function triggerFileDownload(blob, filename) {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+        }
+
+        function exportPrintableDoctorHtml() {
+          const dict = I18N[currentLang];
+          const p = appState.profile;
+          const isUa = currentLang === 'uk';
+          const sympNames = (p.symptomIndices || []).map((i) => dict.symptoms[i]).filter(Boolean);
+
+          const rows = appState.logs.map((l) => `
+            <tr>
+              <td style="padding:8px;border:1px solid #cbd5e1;font-family:monospace;white-space:nowrap;">${l.ts}</td>
+              <td style="padding:8px;border:1px solid #cbd5e1;font-weight:bold;">${l.category}</td>
+              <td style="padding:8px;border:1px solid #cbd5e1;"><strong>${l.title}</strong><br><span style="color:#475569;">${l.details}</span></td>
+              <td style="padding:8px;border:1px solid #cbd5e1;font-family:monospace;">${l.metrics || '—'}</td>
+            </tr>
+          `).join('');
+
+          const docHtml = `<!DOCTYPE html>
+<html lang="${currentLang}">
+<head>
+  <meta charset="UTF-8" />
+  <title>${isUa ? 'Медична виписка' : 'Clinical Report'} — ${p.callsign || 'Patient'}</title>
+  <style>
+    body { font-family: Arial, sans-serif; color: #0f172a; max-width: 880px; margin: 24px auto; padding: 0 16px; line-height: 1.45; }
+    .ribbon { height: 6px; background: linear-gradient(90deg, #0ea5e9 50%, #facc15 50%); margin-bottom: 16px; }
+    h1 { font-size: 18px; color: #0f172a; margin: 0 0 4px; }
+    .box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; margin: 14px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+    th { background: #e2e8f0; text-align: left; padding: 8px; border: 1px solid #cbd5e1; }
+    @media print { button { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="ribbon"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+    <div>
+      <h1>${isUa ? 'МЕДИКО-ПСИХОЛОГІЧНА КАРТКА САМОРЕГУЛЯЦІЇ (НЕЙРО-ОПОРА UA)' : 'MEDICAL & PSYCHOLOGICAL SELF-REGULATION REPORT (NEURO-OPORA UA)'}</h1>
+      <div style="font-size:12px;color:#64748b;">${isUa ? 'Сформовано' : 'Generated'}: ${new Date().toLocaleString(isUa ? 'uk-UA' : 'en-GB')}</div>
+    </div>
+    <button onclick="window.print()" style="padding:8px 14px;background:#0284c7;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:bold;">🖨 ${isUa ? 'Друк / Зберегти PDF' : 'Print / Save PDF'}</button>
+  </div>
+  <div class="box">
+    <div><strong>${isUa ? 'Позивний / Код' : 'Callsign / ID'}:</strong> ${p.callsign || (isUa ? 'Анонімно' : 'Anonymous')}</div>
+    <div><strong>${isUa ? 'Статус' : 'Status'}:</strong> ${dict.statuses[p.statusIdx] || dict.statuses[0]}</div>
+    <div><strong>${isUa ? 'Симптоми на старті' : 'Initial Symptoms'}:</strong> ${sympNames.length ? sympNames.join(', ') : (isUa ? 'Не вказано' : 'Not specified')}</div>
+    <div><strong>${isUa ? 'Базові показники' : 'Baseline Metrics'}:</strong> ${dict.base_pain} ${p.basePain}/10 | ${dict.base_anxiety} ${p.baseAnxiety}/10 | ${dict.base_sleep} ${p.baseSleep}/10 | ${dict.base_energy} ${p.baseEnergy}/10</div>
+  </div>
+  <h2 style="font-size:15px;">${isUa ? 'Хронологія сеансів та симптомів' : 'Chronological Session & Symptom Log'} (${appState.logs.length})</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>${isUa ? 'Дата / Час' : 'Date / Time'}</th>
+        <th>${isUa ? 'Модуль' : 'Module'}</th>
+        <th>${isUa ? 'Сеанс / Симптом' : 'Session / Symptom'}</th>
+        <th>${isUa ? 'Показники' : 'Metrics'}</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${rows || `<tr><td colspan="4" style="padding:12px;text-align:center;">${isUa ? 'Записів ще немає' : 'No records yet'}</td></tr>`}
+    </tbody>
+  </table>
+</body>
+</html>`;
+          triggerFileDownload(new Blob([docHtml], { type: 'text/html;charset=utf-8' }), 'neuro_opora_doctor_report.html');
+          showToast(isUa ? '📄 Бланк для лікаря (.HTML) завантажено' : '📄 Doctor form (.HTML) downloaded');
+        }
+
+        // ===================================================================
+        // 8. ОНБОРДИНГ МОДАЛКА ТА ПЕРЕМИКАННЯ МОВИ (UA | EN)
+        // ===================================================================
+        function populateOnboardingModal() {
+          const dict = I18N[currentLang];
+          const statusSel = document.getElementById('onbStatus');
+          statusSel.innerHTML = '';
+          dict.statuses.forEach((st, idx) => {
+            const opt = document.createElement('option');
+            opt.value = idx;
+            opt.textContent = st;
+            statusSel.appendChild(opt);
+          });
+          statusSel.value = appState.profile.statusIdx || 0;
+
+          document.getElementById('onbCallsign').value = appState.profile.callsign || '';
+          document.getElementById('onbCallsign').placeholder = dict.callsign_ph;
+
+          document.getElementById('onbPainSlider').value = appState.profile.basePain ?? 5;
+          document.getElementById('onbPainVal').textContent = `${appState.profile.basePain ?? 5}/10`;
+          document.getElementById('onbAnxietySlider').value = appState.profile.baseAnxiety ?? 6;
+          document.getElementById('onbAnxietyVal').textContent = `${appState.profile.baseAnxiety ?? 6}/10`;
+          document.getElementById('onbSleepSlider').value = appState.profile.baseSleep ?? 5;
+          document.getElementById('onbSleepVal').textContent = `${appState.profile.baseSleep ?? 5}/10`;
+          document.getElementById('onbEnergySlider').value = appState.profile.baseEnergy ?? 5;
+          document.getElementById('onbEnergyVal').textContent = `${appState.profile.baseEnergy ?? 5}/10`;
+
+          const grid = document.getElementById('onbSymptomsGrid');
+          grid.innerHTML = '';
+          dict.symptoms.forEach((symp, idx) => {
+            const checked = (appState.profile.symptomIndices || []).includes(idx);
+            const lbl = document.createElement('label');
+            lbl.className = `p-2 rounded-xl border flex items-center gap-2 cursor-pointer transition ${
+              checked ? 'bg-sky-500/20 border-sky-400/55 text-white' : 'bg-navy-950 border-navy-700 text-slate-300'
+            }`;
+            lbl.innerHTML = `
+              <input type="checkbox" data-symp="${idx}" ${checked ? 'checked' : ''} class="accent-sky-400 w-4 h-4 rounded" />
+              <span class="text-[11px]">${symp}</span>
+            `;
+            lbl.querySelector('input').addEventListener('change', (e) => {
+              haptic('selection');
+              lbl.className = e.target.checked
+                ? 'p-2 rounded-xl border flex items-center gap-2 cursor-pointer transition bg-sky-500/20 border-sky-400/55 text-white'
+                : 'p-2 rounded-xl border flex items-center gap-2 cursor-pointer transition bg-navy-950 border-navy-700 text-slate-300';
+            });
+            grid.appendChild(lbl);
+          });
+        }
+
+        function refreshAllUI() {
+          const dict = I18N[currentLang];
+          document.documentElement.lang = currentLang;
+
+          document.getElementById('langFlag').textContent = dict.flag;
+          document.getElementById('langCode').textContent = dict.code;
+          document.getElementById('headerSub').textContent = dict.header_sub;
+          document.getElementById('headerCardText').textContent = dict.card_btn;
+
+          document.querySelectorAll('[data-i18n]').forEach((el) => {
+            const k = el.getAttribute('data-i18n');
+            if (dict[k]) el.textContent = dict[k];
+          });
+
+          document.getElementById('cbtTriggerInput').placeholder = dict.cbt_q1_ph;
+          document.getElementById('cbtThoughtInput').placeholder = dict.cbt_q2_ph;
+          document.getElementById('cbtReframeInput').placeholder = dict.cbt_q4_ph;
+          document.getElementById('irtPlotInput').placeholder = dict.irt_plot_ph;
+          document.getElementById('irtSafeInput').placeholder = dict.irt_safe_ph;
+
+          document.getElementById('btnBreathSoundToggle').textContent = breathSoundOn ? dict.sound_on : dict.sound_off;
+          document.getElementById('btnBreathStartStop').textContent = breathRunning ? dict.breath_stop : dict.breath_start;
+          if (!breathRunning) document.getElementById('breathPhaseLabel').textContent = dict.breath_ready;
+
+          document.getElementById('btnEmdrAudio').textContent = emdrAudioOn ? dict.emdr_audio_on : dict.emdr_audio_off;
+          document.getElementById('btnEmdrVibro').textContent = emdrVibroOn ? dict.emdr_vibro_on : dict.emdr_vibro_off;
+          document.getElementById('btnEmdrStartStop').textContent = emdrRunning ? dict.emdr_stop : dict.emdr_start;
+
+          document.getElementById('btnNeuroStartStop').textContent = neuroActive ? dict.neuro_stop : dict.neuro_start;
+          if (!neuroActive) document.getElementById('neuroBadge').textContent = dict.neuro_off;
+          document.getElementById('btnIsochronicToggle').textContent = appState.isochronic ? dict.iso_on : dict.iso_off;
+
+          document.getElementById('optHypnoPain').textContent = dict.hypno_opt_pain;
+          document.getElementById('optHypnoSleep').textContent = dict.hypno_opt_sleep;
+          document.getElementById('optHypnoConcussion').textContent = dict.hypno_opt_concussion;
+          document.getElementById('optHypnoAnchor').textContent = dict.hypno_opt_anchor;
+          document.getElementById('btnHypnoAuto').textContent = hypnoAutoId ? dict.auto_off : dict.auto_on;
+          document.getElementById('btnHypnoVoiceToggle').textContent = hypnoVoiceOn ? dict.voice_on : dict.voice_off;
+
+          const emoSel = document.getElementById('cbtEmotionSelect');
+          const prevIdx = Math.max(0, emoSel.selectedIndex);
+          emoSel.innerHTML = '';
+          dict.emotions.forEach((em) => {
+            const opt = document.createElement('option');
+            opt.value = em;
+            opt.textContent = em;
+            emoSel.appendChild(opt);
+          });
+          emoSel.selectedIndex = prevIdx;
+
+          updateGenderUI();
+          populateTimbreSelect();
+          renderHypnoView();
+          renderGrounding();
+          renderSensationChips();
+          updateActiveZoneTitle();
+          renderBodyRecent();
+          renderCbtHistory();
+          renderIrtHistory();
+          evaluateScreeningBox();
+          renderTopBanner();
+          renderCardTab();
+          populateOnboardingModal();
+        }
+
+        function switchActiveTab(tabId) {
+          haptic('selection');
+          ['sos', 'audio', 'body-cbt', 'card'].forEach((id) => {
+            document.getElementById(`tab-${id}`).classList.toggle('hidden', id !== tabId);
+          });
+          document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+            const isAct = btn.getAttribute('data-tab') === tabId;
+            btn.className = isAct
+              ? 'nav-tab-btn py-2 px-1 rounded-xl bg-sky-500/20 text-sky-300 border border-sky-400/45 flex flex-col items-center justify-center gap-0.5 transition'
+              : 'nav-tab-btn py-2 px-1 rounded-xl text-slate-400 hover:text-white flex flex-col items-center justify-center gap-0.5 transition';
+          });
+          if (tabId === 'card') renderCardTab();
+        }
+
+        // ===================================================================
+        // 9. ПРИВ'ЯЗКА УСІХ ПОДІЙ (100% НАДІЙНІСТЬ НА IPHONE ТА DESKTOP)
+        // ===================================================================
+        function bindAllEvents() {
+          // Перемикання мови (UA | EN)
+          const doToggleLang = () => {
+            haptic('selection');
+            currentLang = currentLang === 'uk' ? 'en' : 'uk';
+            clearHypnoSpeechTimers();
+            saveState();
+            refreshAllUI();
+            showToast(`${t('flag')} ${t('code')} — ${t('header_sub')}`);
+          };
+          document.getElementById('btnLangSwitch').addEventListener('click', doToggleLang);
+          document.getElementById('btnModalLangSwitch').addEventListener('click', doToggleLang);
+
+          // Навігація по вкладках
+          document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+            btn.addEventListener('click', () => switchActiveTab(btn.getAttribute('data-tab')));
+          });
+
+          // Верхній банер та кнопка Картки
+          document.getElementById('btnHeaderCard').addEventListener('click', () => switchActiveTab('card'));
+          document.getElementById('topCardBanner').addEventListener('click', () => {
+            if (!appState.profile.created) {
+              populateOnboardingModal();
+              document.getElementById('onboardingModal').classList.remove('hidden');
+            } else {
+              switchActiveTab('card');
+            }
+          });
+          document.getElementById('btnEditCardModal').addEventListener('click', () => {
+            populateOnboardingModal();
+            document.getElementById('onboardingModal').classList.remove('hidden');
+          });
+
+          // Модалка онбордингу
+          document.getElementById('btnCloseOnboarding').addEventListener('click', () => {
+            document.getElementById('onboardingModal').classList.add('hidden');
+          });
+          ['Pain', 'Anxiety', 'Sleep', 'Energy'].forEach((name) => {
+            document.getElementById(`onb${name}Slider`).addEventListener('input', (e) => {
+              document.getElementById(`onb${name}Val`).textContent = `${e.target.value}/10`;
+            });
+          });
+          document.getElementById('btnSaveOnboarding').addEventListener('click', () => {
+            haptic('medium');
+            const dict = I18N[currentLang];
+            const callsign = document.getElementById('onbCallsign').value.trim() || 'ID-' + String(Date.now()).slice(-4);
+            const statusIdx = parseInt(document.getElementById('onbStatus').value, 10) || 0;
+            const symptomIndices = Array.from(document.querySelectorAll('#onbSymptomsGrid input:checked'))
+              .map((cb) => parseInt(cb.getAttribute('data-symp'), 10));
+
+            const basePain = parseInt(document.getElementById('onbPainSlider').value, 10);
+            const baseAnxiety = parseInt(document.getElementById('onbAnxietySlider').value, 10);
+            const baseSleep = parseInt(document.getElementById('onbSleepSlider').value, 10);
+            const baseEnergy = parseInt(document.getElementById('onbEnergySlider').value, 10);
+
+            appState.profile = {
+              created: true,
+              createdAt: new Date().toLocaleDateString('uk-UA'),
+              callsign,
+              statusIdx,
+              symptomIndices,
+              basePain,
+              baseAnxiety,
+              baseSleep,
+              baseEnergy,
+            };
+
+            const sympNames = symptomIndices.map((i) => dict.symptoms[i]);
+            appendSessionLog(
+              'PROFILE',
+              currentLang === 'uk' ? 'Особиста картка створена / оновлена' : 'Personal card created / updated',
+              `${dict.statuses[statusIdx]} • ${sympNames.join(', ') || '—'}`,
+              `${dict.base_pain} ${basePain}/10 | ${dict.base_anxiety} ${baseAnxiety}/10 | ${dict.base_sleep} ${baseSleep}/10`
+            );
+
+            saveState();
+            document.getElementById('onboardingModal').classList.add('hidden');
+            showToast(currentLang === 'uk' ? `✅ Картку «${callsign}» збережено` : `✅ Card «${callsign}» saved`);
+          });
+
+          // Модалка екстреної допомоги
+          document.getElementById('btnOpenCrisis').addEventListener('click', () => {
+            haptic('medium');
+            document.getElementById('crisisModal').classList.remove('hidden');
+          });
+          document.getElementById('btnCloseCrisis').addEventListener('click', () => {
+            document.getElementById('crisisModal').classList.add('hidden');
+          });
+          document.getElementById('btnCrisisGoSos').addEventListener('click', () => {
+            document.getElementById('crisisModal').classList.add('hidden');
+            switchActiveTab('sos');
+          });
+
+          // Master Volume & Тест звуку
+          document.getElementById('masterVolSlider').addEventListener('input', (e) => {
+            unlockIOSLoudspeaker();
+            const val = Number(e.target.value);
+            if (val > 0) prevMasterVol = val;
+            updateMasterVolume(val);
+          });
+          document.getElementById('btnMasterMute').addEventListener('click', () => {
+            unlockIOSLoudspeaker();
+            if (appState.masterVol > 0) {
+              prevMasterVol = appState.masterVol;
+              updateMasterVolume(0);
+            } else {
+              updateMasterVolume(prevMasterVol || 200);
+            }
+          });
+          document.getElementById('btnTestAudio').addEventListener('click', () => {
+            playHarmonicChord([432, 540, 648], 0.95);
+            haptic('medium');
+            if ('speechSynthesis' in window) {
+              try {
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(
+                  currentLang === 'uk' ? 'Звук та ритми працюють стабільно' : 'Audio and rhythms are active'
+                );
+                u.lang = currentLang === 'uk' ? 'uk-UA' : 'en-US';
+                const v = resolveBestHypnoVoice();
+                if (v) u.voice = v;
+                u.rate = 0.85;
+                u.pitch = appState.voiceGender === 'male' ? 0.80 : 0.95;
+                u.volume = appState.masterVol === 0 ? 0 : 1.0;
+                window.speechSynthesis.speak(u);
+              } catch (e) {}
+            }
+            showToast(`🔊 ${t('test_audio_ok')} ${appState.masterVol}%`);
+          });
+
+          // Вкладка 1: Дихання
+          document.querySelectorAll('.breath-preset-btn').forEach((btn) => {
+            btn.addEventListener('click', () => setBreathPreset(btn.getAttribute('data-breath-preset')));
+          });
+          document.getElementById('btnBreathSoundToggle').addEventListener('click', () => {
+            breathSoundOn = !breathSoundOn;
+            document.getElementById('btnBreathSoundToggle').textContent = breathSoundOn ? t('sound_on') : t('sound_off');
+          });
+          document.getElementById('btnBreathStartStop').addEventListener('click', () => {
+            if (breathRunning) stopBreathSession(true);
+            else startBreathSession();
+          });
+
+          // Вкладка 1: EMDR
+          document.getElementById('sudBeforeSlider').addEventListener('input', (e) => {
+            document.getElementById('sudBeforeVal').textContent = `${e.target.value} / 10`;
+          });
+          document.getElementById('sudAfterSlider').addEventListener('input', (e) => {
+            document.getElementById('sudAfterVal').textContent = `${e.target.value} / 10`;
+          });
+          document.getElementById('emdrSpeedSlider').addEventListener('input', (e) => {
+            document.getElementById('emdrSpeedLabel').textContent = `${Number(e.target.value).toFixed(1)} Hz`;
+          });
+          document.getElementById('btnEmdrAudio').addEventListener('click', () => {
+            emdrAudioOn = !emdrAudioOn;
+            document.getElementById('btnEmdrAudio').textContent = emdrAudioOn ? t('emdr_audio_on') : t('emdr_audio_off');
+          });
+          document.getElementById('btnEmdrVibro').addEventListener('click', () => {
+            emdrVibroOn = !emdrVibroOn;
+            document.getElementById('btnEmdrVibro').textContent = emdrVibroOn ? t('emdr_vibro_on') : t('emdr_vibro_off');
+          });
+          document.getElementById('btnEmdrStartStop').addEventListener('click', () => {
+            if (emdrRunning) stopEmdrSet(false);
+            else startEmdrSet();
+          });
+          document.getElementById('btnEmdrLogManual').addEventListener('click', () => {
+            haptic('medium');
+            const b = document.getElementById('sudBeforeSlider').value;
+            const a = document.getElementById('sudAfterSlider').value;
+            appendSessionLog('EMDR', t('emdr_title'), 'SUD check-in', `SUD: ${b}/10 → ${a}/10`);
+            showToast(currentLang === 'uk' ? '✅ Показники SUD записано' : '✅ SUD logged');
+          });
+
+          // Вкладка 1: Заземлення
+          document.getElementById('btnGroundReset').addEventListener('click', () => {
+            groundFlags = [false, false, false, false, false];
+            renderGrounding();
+          });
+
+          // Вкладка 2: Нейро-аудіо
+          document.querySelectorAll('.neuro-wave-btn').forEach((btn) => {
+            btn.addEventListener('click', () => setNeuroWave(btn.getAttribute('data-wave')));
+          });
+          document.getElementById('toneVolSlider').addEventListener('input', (e) => {
+            const v = parseInt(e.target.value, 10);
+            document.getElementById('toneVolVal').textContent = `${v}%`;
+            if (neuroActive && neuroGraph && sharedAudioCtx) {
+              neuroGraph.toneGain.gain.setTargetAtTime((v / 100) * 0.34, sharedAudioCtx.currentTime, 0.08);
+            }
+          });
+          document.getElementById('noiseVolSlider').addEventListener('input', (e) => {
+            const v = parseInt(e.target.value, 10);
+            document.getElementById('noiseVolVal').textContent = `${v}%`;
+            if (neuroActive && neuroGraph && sharedAudioCtx) {
+              neuroGraph.noiseGain.gain.setTargetAtTime((v / 100) * 0.42, sharedAudioCtx.currentTime, 0.08);
+            }
+          });
+          document.getElementById('btnIsochronicToggle').addEventListener('click', () => {
+            haptic('selection');
+            appState.isochronic = !appState.isochronic;
+            document.getElementById('btnIsochronicToggle').textContent = appState.isochronic ? t('iso_on') : t('iso_off');
+            if (neuroActive && neuroGraph && sharedAudioCtx) {
+              neuroGraph.lfoDepthGain.gain.setTargetAtTime(appState.isochronic ? 0.36 : 0.0, sharedAudioCtx.currentTime, 0.1);
+            }
+            saveState();
+          });
+          document.getElementById('sleepTimerSelect').addEventListener('change', scheduleSleepFade);
+          document.getElementById('btnNeuroStartStop').addEventListener('click', () => {
+            if (neuroActive) stopNeuroGenerator(true);
+            else startNeuroGenerator();
+          });
+
+          // Вкладка 2: Самогіпноз
+          document.getElementById('hypnoProtocolSelect').addEventListener('change', (e) => {
+            hypnoScriptKey = e.target.value;
+            hypnoStepIdx = 0;
+            renderHypnoView();
+          });
+          document.getElementById('btnGenderFemale').addEventListener('click', () => {
+            haptic('selection');
+            appState.voiceGender = 'female';
+            appState.voiceURI = 'auto';
+            updateGenderUI();
+            populateTimbreSelect();
+            saveState();
+            if (hypnoVoiceOn) speakHypnoStep(I18N[currentLang].hypno_scripts[hypnoScriptKey][hypnoStepIdx].text);
+          });
+          document.getElementById('btnGenderMale').addEventListener('click', () => {
+            haptic('selection');
+            appState.voiceGender = 'male';
+            appState.voiceURI = 'auto';
+            updateGenderUI();
+            populateTimbreSelect();
+            saveState();
+            if (hypnoVoiceOn) speakHypnoStep(I18N[currentLang].hypno_scripts[hypnoScriptKey][hypnoStepIdx].text);
+          });
+          document.getElementById('hypnoRateSlider').addEventListener('input', (e) => {
+            appState.voiceRate = parseFloat(e.target.value) || 0.80;
+            document.getElementById('hypnoRateLabel').textContent = `${appState.voiceRate.toFixed(2)}x`;
+            saveState();
+          });
+          document.getElementById('hypnoVoiceTimbreSelect').addEventListener('change', (e) => {
+            appState.voiceURI = e.target.value;
+            saveState();
+            if (hypnoVoiceOn) speakHypnoStep(I18N[currentLang].hypno_scripts[hypnoScriptKey][hypnoStepIdx].text);
+          });
+          document.getElementById('btnHypnoPrev').addEventListener('click', () => {
+            haptic('selection');
+            const steps = I18N[currentLang].hypno_scripts[hypnoScriptKey];
+            hypnoStepIdx = (hypnoStepIdx - 1 + steps.length) % steps.length;
+            renderHypnoView();
+          });
+          document.getElementById('btnHypnoNext').addEventListener('click', () => {
+            haptic('selection');
+            const steps = I18N[currentLang].hypno_scripts[hypnoScriptKey];
+            if (hypnoStepIdx === steps.length - 1) {
+              const title = document.getElementById('hypnoProtocolSelect').selectedOptions[0].textContent;
+              appendSessionLog('HYPNO', t('hypno_title'), title, '6/6 ✓');
+              showToast(currentLang === 'uk' ? '✅ Сеанс гіпнозу записано у картку' : '✅ Hypnosis session logged to card');
+              hypnoStepIdx = 0;
+            } else {
+              hypnoStepIdx++;
+            }
+            renderHypnoView();
+          });
+          document.getElementById('btnHypnoAuto').addEventListener('click', () => {
+            const btn = document.getElementById('btnHypnoAuto');
+            if (hypnoAutoId) {
+              clearInterval(hypnoAutoId);
+              hypnoAutoId = null;
+              btn.textContent = t('auto_on');
+            } else {
+              btn.textContent = t('auto_off');
+              hypnoAutoId = setInterval(() => {
+                const steps = I18N[currentLang].hypno_scripts[hypnoScriptKey];
+                if (hypnoStepIdx < steps.length - 1) {
+                  hypnoStepIdx++;
+                  renderHypnoView();
+                } else {
+                  clearInterval(hypnoAutoId);
+                  hypnoAutoId = null;
+                  btn.textContent = t('auto_on');
+                  const title = document.getElementById('hypnoProtocolSelect').selectedOptions[0].textContent;
+                  appendSessionLog('HYPNO', t('hypno_title'), title, 'Auto 6/6 ✓');
+                  showToast(currentLang === 'uk' ? '✅ Авто-сеанс записано у картку' : '✅ Auto session logged');
+                }
+              }, 15000);
+            }
+          });
+          document.getElementById('btnHypnoVoiceToggle').addEventListener('click', () => {
+            unlockIOSLoudspeaker();
+            hypnoVoiceOn = !hypnoVoiceOn;
+            const btn = document.getElementById('btnHypnoVoiceToggle');
+            if (hypnoVoiceOn) {
+              btn.textContent = t('voice_on');
+              startHypnoDrone();
+              speakHypnoStep(I18N[currentLang].hypno_scripts[hypnoScriptKey][hypnoStepIdx].text);
+            } else {
+              btn.textContent = t('voice_off');
+              clearHypnoSpeechTimers();
+              stopHypnoDrone();
+            }
+          });
+
+          // Вкладка 3: Карта тіла
+          document.getElementById('btnBodyFront').addEventListener('click', () => {
+            haptic('selection');
+            bodyProjection = 'front';
+            document.getElementById('btnBodyFront').className = 'px-2.5 py-1 rounded-lg bg-sky-500/25 text-sky-300 transition';
+            document.getElementById('btnBodyBack').className = 'px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition';
+            updateActiveZoneTitle();
+          });
+          document.getElementById('btnBodyBack').addEventListener('click', () => {
+            haptic('selection');
+            bodyProjection = 'back';
+            document.getElementById('btnBodyBack').className = 'px-2.5 py-1 rounded-lg bg-wheat-400/25 text-wheat-300 transition';
+            document.getElementById('btnBodyFront').className = 'px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition';
+            updateActiveZoneTitle();
+          });
+          document.querySelectorAll('.body-zone').forEach((z) => {
+            z.addEventListener('click', () => {
+              haptic('selection');
+              document.querySelectorAll('.body-zone').forEach((el) => el.classList.remove('active-zone'));
+              z.classList.add('active-zone');
+              activeZoneKey = z.getAttribute('data-zone') || 'head';
+              updateActiveZoneTitle();
+            });
+          });
+          document.getElementById('btnPhantomZone').addEventListener('click', () => {
+            haptic('selection');
+            document.querySelectorAll('.body-zone').forEach((el) => el.classList.remove('active-zone'));
+            activeZoneKey = 'phantom';
+            updateActiveZoneTitle();
+          });
+          document.getElementById('painSlider').addEventListener('input', (e) => {
+            document.getElementById('painSliderVal').textContent = `${e.target.value} / 10`;
+          });
+          document.getElementById('btnSaveBodySymptom').addEventListener('click', () => {
+            haptic('medium');
+            const pain = parseInt(document.getElementById('painSlider').value, 10);
+            const zone = document.getElementById('activeZoneTitle').textContent;
+            const tags = activeSensationIndices.map((i) => I18N[currentLang].sensations[i]).filter(Boolean);
+            const ts = new Date().toLocaleTimeString(currentLang === 'uk' ? 'uk-UA' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
+
+            appState.bodyEntries.unshift({ ts, zone, pain, tags: tags.length ? tags : ['—'] });
+            appendSessionLog('BODY', `${t('body_title')}: ${zone}`, tags.join(', ') || '—', `${t('base_pain')} ${pain}/10`);
+            renderBodyRecent();
+            showToast(currentLang === 'uk' ? '✅ Симптом записано у картку' : '✅ Symptom logged');
+          });
+
+          // Вкладка 3: КПТ та IRT
+          document.getElementById('cbtEmotionSlider').addEventListener('input', (e) => {
+            document.getElementById('cbtEmotionVal').textContent = `${e.target.value}%`;
+          });
+          document.getElementById('btnSaveCbt').addEventListener('click', () => {
+            const trigger = document.getElementById('cbtTriggerInput').value.trim();
+            const reframe = document.getElementById('cbtReframeInput').value.trim();
+            if (!trigger || !reframe) {
+              showToast(currentLang === 'uk' ? 'Заповніть тригер та реалістичну відповідь' : 'Fill in trigger and reframe');
+              return;
+            }
+            haptic('medium');
+            const emotion = document.getElementById('cbtEmotionSelect').value;
+            const intensity = document.getElementById('cbtEmotionSlider').value;
+            const ts = new Date().toLocaleTimeString(currentLang === 'uk' ? 'uk-UA' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
+
+            appState.cbtEntries.unshift({ ts, trigger, emotion, intensity, reframe });
+            appendSessionLog('CBT', `КПТ: ${emotion} (${intensity}%)`, `${trigger} → ${reframe}`, `${intensity}%`);
+            document.getElementById('cbtTriggerInput').value = '';
+            document.getElementById('cbtThoughtInput').value = '';
+            document.getElementById('cbtReframeInput').value = '';
+            renderCbtHistory();
+            showToast(currentLang === 'uk' ? '✅ КПТ-розбір збережено' : '✅ CBT entry saved');
+          });
+
+          document.getElementById('btnSaveIrt').addEventListener('click', () => {
+            const plot = document.getElementById('irtPlotInput').value.trim();
+            const safe = document.getElementById('irtSafeInput').value.trim();
+            if (!plot || !safe) return;
+            haptic('medium');
+            appState.irtEntries.unshift({ plot, safe });
+            appendSessionLog('IRT', t('irt_title'), `${plot} → ${safe}`, 'IRT ✓');
+            document.getElementById('irtPlotInput').value = '';
+            document.getElementById('irtSafeInput').value = '';
+            renderIrtHistory();
+            showToast(currentLang === 'uk' ? '✅ Новий фінал сну закріплено' : '✅ Safe dream ending anchored');
+          });
+
+          // Вкладка 4: Скринінг та Експорт виписки лікарю
+          [1, 2, 3, 4].forEach((n) => {
+            document.getElementById(`scrSlider${n}`).addEventListener('input', evaluateScreeningBox);
+          });
+          document.getElementById('btnSaveScreening').addEventListener('click', () => {
+            haptic('medium');
+            const vals = [1, 2, 3, 4].map((n) => parseInt(document.getElementById(`scrSlider${n}`).value, 10));
+            const sum = vals.reduce((a, b) => a + b, 0);
+            appendSessionLog(
+              'SCREENING',
+              t('scr_title'),
+              `Q1:${vals[0]}/4 • Q2:${vals[1]}/4 • Q3:${vals[2]}/4 • Q4:${vals[3]}/4`,
+              `${sum} / 16`
+            );
+            showToast(currentLang === 'uk' ? '✅ Скринінг записано у картку' : '✅ Screening logged');
+          });
+
+          document.getElementById('btnDownloadDoctorHtml').addEventListener('click', exportPrintableDoctorHtml);
+          document.getElementById('btnDownloadDoctorTxt').addEventListener('click', () => {
+            const txt = generatePlainTextReport();
+            triggerFileDownload(new Blob([txt], { type: 'text/plain;charset=utf-8' }), 'neuro_opora_report.txt');
+            showToast(currentLang === 'uk' ? '⬇ Файл .TXT завантажено' : '⬇ .TXT downloaded');
+          });
+          document.getElementById('btnCopyReport').addEventListener('click', () => {
+            const txt = generatePlainTextReport();
+            const tmp = document.createElement('textarea');
+            tmp.value = txt;
+            document.body.appendChild(tmp);
+            tmp.select();
+            document.execCommand('copy');
+            document.body.removeChild(tmp);
+            showToast(currentLang === 'uk' ? '📋 Виписку скопійовано' : '📋 Report copied');
+          });
+          document.getElementById('btnWipeAllData').addEventListener('click', () => {
+            appState.profile = { created: false, createdAt: '', callsign: '', statusIdx: 0, symptomIndices: [], basePain: 5, baseAnxiety: 6, baseSleep: 5, baseEnergy: 5 };
+            appState.logs = [];
+            appState.bodyEntries = [];
+            appState.cbtEntries = [];
+            appState.irtEntries = [];
+            localStorage.removeItem(STORAGE_KEY);
+            try { if (tg && tg.CloudStorage) tg.CloudStorage.removeItem(STORAGE_KEY); } catch (e) {}
+            refreshAllUI();
+            showToast(currentLang === 'uk' ? '🗑 Усі дані видалено з пристрою' : '🗑 All data cleared');
+          });
+        }
+
+        // ===================================================================
+        // 10. СТАРТ ДОДАТКУ
+        // ===================================================================
+        loadState();
+        updateMasterVolume(appState.masterVol ?? 200);
+        document.getElementById('hypnoRateSlider').value = appState.voiceRate || 0.80;
+        document.getElementById('hypnoRateLabel').textContent = `${Number(appState.voiceRate || 0.80).toFixed(2)}x`;
+
+        bindAllEvents();
+        refreshAllUI();
+
+        // Показуємо стартове вікно створення Особистої Картки при першому вході
+        if (!appState.profile.created) {
+          setTimeout(() => {
+            document.getElementById('onboardingModal').classList.remove('hidden');
+          }, 300);
+        }
+      } catch (fatalErr) {
+        console.error('Initialization error:', fatalErr);
+      }
+    });
+  </script>
+</body>
+</html>
