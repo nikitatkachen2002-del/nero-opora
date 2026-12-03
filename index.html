@@ -57,7 +57,6 @@
       margin: 0;
       padding: 0;
       overflow-x: hidden;
-      /* Делікатний геометричний мікро-орнамент вишиванки */
       background-image:
         radial-gradient(circle at 12% 6%, rgba(56, 189, 248, 0.11) 0%, transparent 45%),
         radial-gradient(circle at 88% 92%, rgba(250, 204, 21, 0.08) 0%, transparent 45%),
@@ -69,7 +68,6 @@
       background: linear-gradient(90deg, #0EA5E9 0%, #38BDF8 50%, #FACC15 50.1%, #EAB308 100%);
     }
 
-    /* Кастомні повзунки для зручного керування пальцем на iPhone */
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
@@ -152,7 +150,6 @@
   <!-- ===================================================================== -->
   <header class="sticky top-[3px] z-30 glass-bar border-b border-navy-700 px-3 py-2.5 sm:px-5 flex items-center justify-between gap-2">
     <div class="flex items-center gap-2.5 min-w-0">
-      <!-- Чіткий 40x40px векторний щит-емблема (Тризуб + Нейро-хвиля + Долоні + Нейромережа) -->
       <div class="w-10 h-10 rounded-xl bg-navy-900 border border-wheat-400/55 flex items-center justify-center shrink-0 shadow-[0_0_16px_rgba(250,204,21,0.22)]">
         <svg class="w-8 h-8" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="НЕЙРО-ОПОРА UA">
           <defs>
@@ -162,19 +159,14 @@
               <stop offset="100%" stop-color="#D97706"/>
             </linearGradient>
           </defs>
-          <!-- Щит-основа -->
           <path d="M32 4L54 12V30C54 44.5 44.5 55.2 32 60C19.5 55.2 10 44.5 10 30V12L32 4Z" fill="#081024" stroke="url(#oporaGold)" stroke-width="1.6" stroke-opacity="0.65"/>
-          <!-- Золотий Тризуб зверху -->
           <path d="M32 9V24.5M25 13.5V19.8C25 22 28 23.2 32 23.2C36 23.2 39 22 39 19.8V13.5M28.2 17L32 14L35.8 17" stroke="url(#oporaGold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          <!-- Нейронні вузли зліва і справа -->
           <path d="M22 15L14.5 21L13.5 29.5L19.5 27.5L23.5 22.5M42 15L49.5 21L50.5 29.5L44.5 27.5L40.5 22.5" stroke="#38BDF8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
           <circle cx="22" cy="15" r="1.7" fill="#FDE047"/>
           <circle cx="14.5" cy="21" r="1.7" fill="#38BDF8"/>
           <circle cx="42" cy="15" r="1.7" fill="#FDE047"/>
           <circle cx="49.5" cy="21" r="1.7" fill="#38BDF8"/>
-          <!-- Центральна нейро / ЕКГ хвиля -->
           <path d="M20 34.5H26L28.5 29.5L32 39.5L35.2 31.5L37.5 34.5H44" stroke="#FDE047" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-          <!-- Підтримуючі долоні та сплетіння знизу -->
           <path d="M15.5 34C14.5 40 16.8 46.5 23 50.5L30.5 55M48.5 34C49.5 40 47.2 46.5 41 50.5L33.5 55" stroke="url(#oporaGold)" stroke-width="2" stroke-linecap="round"/>
           <path d="M20 37.5C19.8 41.8 22 45.5 27 48.5L34.5 53.5M44 37.5C44.2 41.8 42 45.5 37 48.5L29.5 53.5" stroke="url(#oporaGold)" stroke-width="1.5" stroke-linecap="round" opacity="0.85"/>
         </svg>
@@ -190,20 +182,17 @@
     </div>
 
     <div class="flex items-center gap-1.5 shrink-0">
-      <!-- Перемикач мов строго UA | EN -->
       <button type="button" id="btnLangSwitch" class="px-2.5 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-sky-400/40 text-xs font-mono font-bold text-sky-300 flex items-center gap-1 transition">
         <span id="langFlag">🇺🇦</span>
         <span id="langCode">UA</span>
       </button>
 
-      <!-- Швидкий перехід до Картки -->
       <button type="button" id="btnHeaderCard" class="px-2.5 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-200 text-xs font-semibold flex items-center gap-1 transition">
         <span>🪪</span>
         <span id="headerCardText" class="hidden sm:inline">Картка</span>
         <span id="headerLogBadge" class="px-1.5 py-0.2 rounded-full bg-wheat-400/20 text-wheat-300 font-mono text-[10px]">0</span>
       </button>
 
-      <!-- Кнопка екстреної допомоги -->
       <button type="button" id="btnOpenCrisis" class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/45 text-rose-200 text-xs font-bold flex items-center gap-1 transition" title="Екстрена підтримка">
         <span>🆘</span>
         <span class="hidden sm:inline font-mono">15-45</span>
@@ -452,7 +441,7 @@
         </button>
       </div>
 
-      <!-- 2.2 Ериксонівський самогіпноз з вибором статі, тембру та теплим фоном -->
+      <!-- 2.2 Ериксонівський самогіпноз -->
       <div class="bg-navy-900 border border-navy-700 rounded-2xl p-4 sm:p-5 shadow-xl">
         <div class="mb-3">
           <h2 class="text-base font-bold text-white flex items-center gap-2">
@@ -461,7 +450,6 @@
           <p class="text-xs text-slate-400 mt-0.5" data-i18n="hypno_sub">М'який спокійний голос, вибір статі та фонова гармоніка 432 Гц</p>
         </div>
 
-        <!-- Вибір протоколу -->
         <div class="mb-3">
           <select id="hypnoProtocolSelect" class="w-full bg-navy-800 border border-navy-700 rounded-xl px-3 py-2.5 text-sm text-white font-medium focus:outline-none focus:border-sky-400">
             <option value="pain" id="optHypnoPain">1. Знеболення та зняття спастики при реабілітації</option>
@@ -471,7 +459,6 @@
           </select>
         </div>
 
-        <!-- Панель налаштування голосу -->
         <div class="space-y-2 mb-3 text-xs">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div class="bg-navy-800 p-2 rounded-xl border border-navy-700 flex items-center justify-between gap-1.5">
@@ -501,7 +488,6 @@
           </div>
         </div>
 
-        <!-- Телесуфлер -->
         <div class="bg-navy-950 border border-navy-700 rounded-2xl p-5 min-h-[175px] flex flex-col justify-between mb-3">
           <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-2">
             <span id="hypnoStepLabel">Крок 1 з 6</span>
@@ -515,7 +501,6 @@
           </div>
         </div>
 
-        <!-- Кнопки керування -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
           <button type="button" id="btnHypnoPrev" class="py-2.5 px-3 rounded-xl bg-navy-800 hover:bg-navy-700 border border-navy-700 text-slate-200 font-semibold" data-i18n="prev_btn">
             ← Назад
@@ -723,15 +708,20 @@
 
         <div id="cardProfileSummaryBox" class="p-3.5 rounded-xl bg-navy-800 border border-navy-700 text-xs space-y-1.5"></div>
 
-        <!-- Кнопки експорту виписки лікарю -->
+        <!-- ГОЛОВНА КНОПКА: ВІДПРАВИТИ БЛАНК ПРЯМО В ЧАТ З ТЕЛЕГРАМ-БОТОМ -->
+        <button type="button" id="btnSendDoctorToBot" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-sky-400 via-sky-500 to-wheat-400 hover:brightness-105 active:scale-[0.99] text-navy-950 font-extrabold text-sm flex items-center justify-center gap-2 shadow-xl shadow-sky-500/25 transition">
+          <span data-i18n="send_bot_btn">📨 Надіслати бланк у чат боту</span>
+        </button>
+
+        <!-- Додаткові кнопки локального експорту виписки лікарю -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <button type="button" id="btnDownloadDoctorHtml" class="py-3 px-3 rounded-xl bg-gradient-to-r from-sky-400 to-sky-500 hover:from-sky-300 hover:to-sky-400 text-navy-950 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-sky-500/20">
-            <span>📄</span> <span data-i18n="dl_html_btn">Бланк для лікаря (.HTML)</span>
+          <button type="button" id="btnDownloadDoctorHtml" class="py-3 px-3 rounded-xl bg-navy-800 hover:bg-navy-700 border border-sky-400/40 text-sky-200 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+            <span>📄</span> <span data-i18n="dl_html_btn">Бланк (.HTML)</span>
           </button>
-          <button type="button" id="btnDownloadDoctorTxt" class="py-3 px-3 rounded-xl bg-wheat-400/20 hover:bg-wheat-400/30 border border-wheat-400/45 text-wheat-300 font-bold text-xs flex items-center justify-center gap-1.5">
+          <button type="button" id="btnDownloadDoctorTxt" class="py-3 px-3 rounded-xl bg-wheat-400/20 hover:bg-wheat-400/30 border border-wheat-400/45 text-wheat-300 font-bold text-xs flex items-center justify-center gap-1.5 transition">
             <span>⬇</span> <span data-i18n="dl_txt_btn">Завантажити .TXT</span>
           </button>
-          <button type="button" id="btnCopyReport" class="py-3 px-3 rounded-xl bg-navy-800 hover:bg-navy-700 border border-navy-700 text-white font-semibold text-xs flex items-center justify-center gap-1.5">
+          <button type="button" id="btnCopyReport" class="py-3 px-3 rounded-xl bg-navy-800 hover:bg-navy-700 border border-navy-700 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition">
             <span>📋</span> <span data-i18n="copy_report_btn">Копіювати звіт</span>
           </button>
         </div>
@@ -755,7 +745,7 @@
   </main>
 
   <!-- ===================================================================== -->
-  <!-- ПАНЕЛЬ MASTER VOLUME + ТЕСТ ЗВУКУ (АКУРАТНО НАД НИЖНІМ МЕНЮ)          -->
+  <!-- ПАНЕЛЬ MASTER VOLUME + ТЕСТ ЗВУКУ                                     -->
   <!-- ===================================================================== -->
   <div class="fixed bottom-[66px] inset-x-0 z-30 px-3 pointer-events-none">
     <div class="max-w-3xl mx-auto pointer-events-auto glass-bar border border-sky-400/45 rounded-2xl px-3 py-2 flex items-center gap-2.5 shadow-2xl">
@@ -880,6 +870,36 @@
   </div>
 
   <!-- ===================================================================== -->
+  <!-- МОДАЛЬНЕ ВІКНО: ШВИДКА ПЕРЕДАЧА БЛАНКА (FALLBACK ДЛЯ MENU BUTTON)     -->
+  <!-- ===================================================================== -->
+  <div id="botSendFallbackModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-navy-900 border border-navy-700 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+          <span>📨</span> <span data-i18n="send_bot_fallback_title">Відправка бланка в чат</span>
+        </h3>
+        <button type="button" id="btnCloseBotFallback" class="w-8 h-8 rounded-lg bg-navy-800 text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <p class="text-xs text-slate-300 leading-relaxed" data-i18n="send_bot_fallback_desc">
+        Міні-додаток відкрито через меню без підключеного сервера бота. Ви можете миттєво передати файл-бланк у чат або скопіювати звіт:
+      </p>
+
+      <div class="space-y-2 text-xs">
+        <button type="button" id="btnFallbackNativeShare" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-sky-400 to-wheat-400 text-navy-950 font-extrabold flex items-center justify-center gap-2 shadow-lg">
+          <span data-i18n="send_bot_share_btn">📲 Переслати файл у Telegram</span>
+        </button>
+        <button type="button" id="btnFallbackDownloadHtml" class="w-full py-2.5 px-4 rounded-xl bg-navy-800 hover:bg-navy-700 border border-sky-400/40 text-sky-200 font-bold flex items-center justify-center gap-1.5">
+          <span>📄</span> <span data-i18n="dl_html_btn">Бланк (.HTML)</span>
+        </button>
+        <button type="button" id="btnFallbackCopyText" class="w-full py-2.5 px-4 rounded-xl bg-navy-800 hover:bg-navy-700 border border-navy-700 text-white font-semibold flex items-center justify-center gap-1.5">
+          <span>📋</span> <span data-i18n="copy_report_btn">Копіювати звіт</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
   <!-- МОДАЛЬНЕ ВІКНО: ЕКСТРЕНА КРИЗОВА ДОПОМОГА (24/7)                      -->
   <!-- ===================================================================== -->
   <div id="crisisModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
@@ -925,6 +945,26 @@
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       try {
+        // ===================================================================
+        // НАЛАШТУВАННЯ БІЗНЕС-ЛОГІКИ ВІДПРАВКИ В ЧАТ БОТА
+        // ===================================================================
+        // Вставте сюди URL вашого Cloudflare Worker (або передайте ?api=https://... в URL WebApp)
+        const DEFAULT_BOT_API_URL = '';
+
+        function getBotApiEndpoint() {
+          try {
+            const params = new URLSearchParams(window.location.search);
+            const fromQuery = params.get('api') || params.get('webhook');
+            if (fromQuery) {
+              localStorage.setItem('neuro_opora_bot_api', fromQuery);
+              return fromQuery;
+            }
+            return localStorage.getItem('neuro_opora_bot_api') || DEFAULT_BOT_API_URL;
+          } catch (e) {
+            return DEFAULT_BOT_API_URL;
+          }
+        }
+
         // ===================================================================
         // 1. ДВОМОВНИЙ СЛОВНИК (ВИКЛЮЧНО UA ТА EN)
         // ===================================================================
@@ -1053,7 +1093,13 @@
             full_card_title: 'Особиста Картка та Виписка Лікарю',
             full_card_sub: 'Автоматичний хронологічний журнал усіх сеансів та показників',
             edit_profile_btn: '✎ Профіль',
-            dl_html_btn: 'Бланк для лікаря (.HTML)',
+            send_bot_btn: '📨 Надіслати бланк у чат боту',
+            send_bot_sending: '⏳ Надсилання у чат боту...',
+            send_bot_ok: '✅ Бланк для лікаря надіслано у чат з ботом!',
+            send_bot_share_btn: '📲 Переслати файл у Telegram',
+            send_bot_fallback_title: 'Відправка бланка в чат',
+            send_bot_fallback_desc: 'Міні-додаток відкрито через меню без підключеного сервера бота. Ви можете миттєво передати файл-бланк у чат або скопіювати звіт:',
+            dl_html_btn: 'Бланк (.HTML)',
             dl_txt_btn: 'Завантажити .TXT',
             copy_report_btn: 'Копіювати звіт',
             session_log_title: 'Журнал проведених практик:',
@@ -1279,7 +1325,13 @@
             full_card_title: 'Personal Card & Doctor Report',
             full_card_sub: 'Automatic chronological log of all sessions & metrics',
             edit_profile_btn: '✎ Profile',
-            dl_html_btn: 'Doctor Form (.HTML)',
+            send_bot_btn: '📨 Send Report to Bot Chat',
+            send_bot_sending: '⏳ Sending to bot chat...',
+            send_bot_ok: '✅ Doctor report sent to your bot chat!',
+            send_bot_share_btn: '📲 Share File to Telegram',
+            send_bot_fallback_title: 'Send Report to Chat',
+            send_bot_fallback_desc: 'Mini App was opened via menu without a connected bot server. You can share the report file to chat or copy the text:',
+            dl_html_btn: 'Form (.HTML)',
             dl_txt_btn: 'Download .TXT',
             copy_report_btn: 'Copy Report',
             session_log_title: 'Chronological Session Log:',
@@ -1410,7 +1462,7 @@
           box.textContent = msg;
           box.classList.remove('opacity-0');
           clearTimeout(box._timer);
-          box._timer = setTimeout(() => box.classList.add('opacity-0'), 2600);
+          box._timer = setTimeout(() => box.classList.add('opacity-0'), 2800);
         }
 
         const STORAGE_KEY = 'neuro_opora_ua_final_v1';
@@ -1593,7 +1645,6 @@
           saveState();
         }
 
-        // Трьохнотний гармонічний акорд (432Hz, 540Hz, 648Hz) — чудово чути на динаміку iPhone
         function playHarmonicChord(freqs = [432, 540, 648], duration = 0.9) {
           try {
             unlockIOSLoudspeaker();
@@ -1879,9 +1930,8 @@
         }
 
         // ===================================================================
-        // 5. МОДУЛЬ 2: НЕЙРО-АУДІО (280–432 ГЦ + ІЗОХРОННИЙ LFO) ТА САМОГІПНОЗ
+        // 5. МОДУЛЬ 2: НЕЙРО-АУДІО ТА САМОГІПНОЗ
         // ===================================================================
-        // Несучі частоти 288–324 Гц + гармоніка 432 Гц чудово відтворюються навіть маленьким динаміком iPhone!
         const NEURO_WAVES = {
           delta: { carrier: 288.0, diff: 2.5 },
           theta: { carrier: 300.0, diff: 6.0 },
@@ -1932,7 +1982,6 @@
           const harmGain = ctx.createGain();
           const toneGain = ctx.createGain();
 
-          // Ізохронна LFO-модуляція амплітуди (чутно ритм на динаміку iPhone без навушників)
           const lfoOsc = ctx.createOscillator();
           const lfoDepthGain = ctx.createGain();
           const pulseGain = ctx.createGain();
@@ -1972,7 +2021,6 @@
           pulseGain.connect(toneGain);
           toneGain.connect(out);
 
-          // Теплий коричневий шум (підсилений у діапазоні 280–450 Гц для чіткого звучання)
           const bufLen = ctx.sampleRate * 4;
           const noiseBuf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
           const data = noiseBuf.getChannelData(0);
@@ -2076,7 +2124,7 @@
           }
         }
 
-        // --- Ериксонівський самогіпноз (М'який голос + iOS Fallback Timer + Дрон 432 Гц) ---
+        // --- Ериксонівський самогіпноз ---
         let hypnoScriptKey = 'pain';
         let hypnoStepIdx = 0;
         let hypnoAutoId = null;
@@ -2166,7 +2214,6 @@
 
             osc1.type = 'sine';
             osc2.type = 'triangle';
-            // Тепла заспокійлива гармоніка 288 Гц + 432 Гц
             osc1.frequency.setValueAtTime(288.0, now);
             osc2.frequency.setValueAtTime(432.0, now);
 
@@ -2210,15 +2257,12 @@
           }
         }
 
-        // Озвучка кроку гіпнозу з розбиттям на фрази, паузами 800мс та iOS fallback-таймером
         function speakHypnoStep(text) {
           clearHypnoSpeechTimers();
           if (!hypnoVoiceOn) return;
 
           unlockIOSLoudspeaker();
           if (!hypnoDroneNodes) startHypnoDrone();
-
-          // М'який дзвін співаючої чаші 432 Гц на початку нового кроку
           playHarmonicChord([432, 648], 0.85);
 
           const token = hypnoSequenceToken;
@@ -2233,7 +2277,6 @@
             if (!hypnoVoiceOn || token !== hypnoSequenceToken || idx >= phrases.length) return;
 
             const phrase = phrases[idx];
-            // Розрахунок часу фразування (запобіжник, якщо на iOS WKWebView не спрацює onend)
             const fallbackMs = Math.max(3800, Math.round((phrase.length * 85) / (appState.voiceRate || 0.80)));
             let advanced = false;
 
@@ -2390,7 +2433,7 @@
         }
 
         // ===================================================================
-        // 7. МОДУЛЬ 4: ЕКСПРЕС-СКРИНІНГ, ОСОБИСТА КАРТКА ТА ВИПИСКА ЛІКАРЮ
+        // 7. МОДУЛЬ 4: ЕКСПРЕС-СКРИНІНГ, ОСОБИСТА КАРТКА ТА ВІДПРАВКА БОТУ
         // ===================================================================
         function evaluateScreeningBox() {
           const v1 = parseInt(document.getElementById('scrSlider1').value, 10);
@@ -2536,37 +2579,47 @@
           return lines.join('\n');
         }
 
-        function triggerFileDownload(blob, filename) {
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = filename;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          setTimeout(() => URL.revokeObjectURL(url), 4000);
+        function escapeHtml(str) {
+          return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
         }
 
-        function exportPrintableDoctorHtml() {
+        function getReportFilename() {
+          const safeId = (appState.profile.callsign || 'Patient')
+            .replace(/[^a-zA-Z0-9а-яА-ЯіІїЇєЄґҐ_-]/g, '_')
+            .slice(0, 24);
+          const datePart = new Date().toISOString().slice(0, 10);
+          return `NeuroOpora_Blank_${safeId}_${datePart}.html`;
+        }
+
+        // Генерація повного друкованого HTML-бланка для лікаря
+        function buildDoctorReportHtmlString() {
           const dict = I18N[currentLang];
           const p = appState.profile;
           const isUa = currentLang === 'uk';
           const sympNames = (p.symptomIndices || []).map((i) => dict.symptoms[i]).filter(Boolean);
+          const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+          const tgLine = tgUser
+            ? `Telegram ID: ${tgUser.id}${tgUser.username ? ' (@' + escapeHtml(tgUser.username) + ')' : ''}`
+            : '';
 
           const rows = appState.logs.map((l) => `
             <tr>
-              <td style="padding:8px;border:1px solid #cbd5e1;font-family:monospace;white-space:nowrap;">${l.ts}</td>
-              <td style="padding:8px;border:1px solid #cbd5e1;font-weight:bold;">${l.category}</td>
-              <td style="padding:8px;border:1px solid #cbd5e1;"><strong>${l.title}</strong><br><span style="color:#475569;">${l.details}</span></td>
-              <td style="padding:8px;border:1px solid #cbd5e1;font-family:monospace;">${l.metrics || '—'}</td>
+              <td style="padding:8px;border:1px solid #cbd5e1;font-family:monospace;white-space:nowrap;">${escapeHtml(l.ts)}</td>
+              <td style="padding:8px;border:1px solid #cbd5e1;font-weight:bold;">${escapeHtml(l.category)}</td>
+              <td style="padding:8px;border:1px solid #cbd5e1;"><strong>${escapeHtml(l.title)}</strong><br><span style="color:#475569;">${escapeHtml(l.details)}</span></td>
+              <td style="padding:8px;border:1px solid #cbd5e1;font-family:monospace;">${escapeHtml(l.metrics || '—')}</td>
             </tr>
           `).join('');
 
-          const docHtml = `<!DOCTYPE html>
+          return `<!DOCTYPE html>
 <html lang="${currentLang}">
 <head>
   <meta charset="UTF-8" />
-  <title>${isUa ? 'Медична виписка' : 'Clinical Report'} — ${p.callsign || 'Patient'}</title>
+  <title>${isUa ? 'Медична виписка' : 'Clinical Report'} — ${escapeHtml(p.callsign || 'Patient')}</title>
   <style>
     body { font-family: Arial, sans-serif; color: #0f172a; max-width: 880px; margin: 24px auto; padding: 0 16px; line-height: 1.45; }
     .ribbon { height: 6px; background: linear-gradient(90deg, #0ea5e9 50%, #facc15 50%); margin-bottom: 16px; }
@@ -2574,6 +2627,7 @@
     .box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; margin: 14px 0; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
     th { background: #e2e8f0; text-align: left; padding: 8px; border: 1px solid #cbd5e1; }
+    .doctor-footer { margin-top: 24px; padding: 14px; border: 1px dashed #94a3b8; border-radius: 8px; font-size: 13px; color: #334155; }
     @media print { button { display: none; } }
   </style>
 </head>
@@ -2582,14 +2636,14 @@
   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
     <div>
       <h1>${isUa ? 'МЕДИКО-ПСИХОЛОГІЧНА КАРТКА САМОРЕГУЛЯЦІЇ (НЕЙРО-ОПОРА UA)' : 'MEDICAL & PSYCHOLOGICAL SELF-REGULATION REPORT (NEURO-OPORA UA)'}</h1>
-      <div style="font-size:12px;color:#64748b;">${isUa ? 'Сформовано' : 'Generated'}: ${new Date().toLocaleString(isUa ? 'uk-UA' : 'en-GB')}</div>
+      <div style="font-size:12px;color:#64748b;">${isUa ? 'Сформовано' : 'Generated'}: ${new Date().toLocaleString(isUa ? 'uk-UA' : 'en-GB')} ${tgLine ? ' • ' + tgLine : ''}</div>
     </div>
     <button onclick="window.print()" style="padding:8px 14px;background:#0284c7;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:bold;">🖨 ${isUa ? 'Друк / Зберегти PDF' : 'Print / Save PDF'}</button>
   </div>
   <div class="box">
-    <div><strong>${isUa ? 'Позивний / Код' : 'Callsign / ID'}:</strong> ${p.callsign || (isUa ? 'Анонімно' : 'Anonymous')}</div>
-    <div><strong>${isUa ? 'Статус' : 'Status'}:</strong> ${dict.statuses[p.statusIdx] || dict.statuses[0]}</div>
-    <div><strong>${isUa ? 'Симптоми на старті' : 'Initial Symptoms'}:</strong> ${sympNames.length ? sympNames.join(', ') : (isUa ? 'Не вказано' : 'Not specified')}</div>
+    <div><strong>${isUa ? 'Позивний / Код' : 'Callsign / ID'}:</strong> ${escapeHtml(p.callsign || (isUa ? 'Анонімно' : 'Anonymous'))}</div>
+    <div><strong>${isUa ? 'Статус' : 'Status'}:</strong> ${escapeHtml(dict.statuses[p.statusIdx] || dict.statuses[0])}</div>
+    <div><strong>${isUa ? 'Симптоми на старті' : 'Initial Symptoms'}:</strong> ${escapeHtml(sympNames.length ? sympNames.join(', ') : (isUa ? 'Не вказано' : 'Not specified'))}</div>
     <div><strong>${isUa ? 'Базові показники' : 'Baseline Metrics'}:</strong> ${dict.base_pain} ${p.basePain}/10 | ${dict.base_anxiety} ${p.baseAnxiety}/10 | ${dict.base_sleep} ${p.baseSleep}/10 | ${dict.base_energy} ${p.baseEnergy}/10</div>
   </div>
   <h2 style="font-size:15px;">${isUa ? 'Хронологія сеансів та симптомів' : 'Chronological Session & Symptom Log'} (${appState.logs.length})</h2>
@@ -2606,10 +2660,159 @@
       ${rows || `<tr><td colspan="4" style="padding:12px;text-align:center;">${isUa ? 'Записів ще немає' : 'No records yet'}</td></tr>`}
     </tbody>
   </table>
+  <div class="doctor-footer">
+    <strong>${isUa ? 'Примітки та рекомендації лікаря / психотерапевта:' : 'Clinical Notes & Recommendations:'}</strong>
+    <div style="height:48px;border-bottom:1px solid #cbd5e1;margin-top:8px;"></div>
+    <div style="margin-top:12px;display:flex;justify-content:space-between;">
+      <span>${isUa ? 'Дата огляду: ____.____.202__' : 'Date: ____/____/202__'}</span>
+      <span>${isUa ? 'Підпис фахівця: ______________' : 'Clinician Signature: ______________'}</span>
+    </div>
+  </div>
 </body>
 </html>`;
-          triggerFileDownload(new Blob([docHtml], { type: 'text/html;charset=utf-8' }), 'neuro_opora_doctor_report.html');
+        }
+
+        function triggerFileDownload(blob, filename) {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+        }
+
+        function exportPrintableDoctorHtml() {
+          const isUa = currentLang === 'uk';
+          const docHtml = buildDoctorReportHtmlString();
+          triggerFileDownload(new Blob([docHtml], { type: 'text/html;charset=utf-8' }), getReportFilename());
           showToast(isUa ? '📄 Бланк для лікаря (.HTML) завантажено' : '📄 Doctor form (.HTML) downloaded');
+        }
+
+        // Компактний JSON-пакет для tg.sendData() (гарантовано <= 3950 байт)
+        function buildCompactSendDataPayload() {
+          const dict = I18N[currentLang];
+          const p = appState.profile;
+          const sympNames = (p.symptomIndices || []).map((i) => dict.symptoms[i]).filter(Boolean);
+
+          const baseObj = {
+            action: 'doctor_report',
+            lang: currentLang,
+            generatedAt: new Date().toISOString(),
+            profile: {
+              callsign: p.callsign || 'Anonymous',
+              status: dict.statuses[p.statusIdx] || dict.statuses[0],
+              symptoms: sympNames,
+              baseline: {
+                pain: p.basePain,
+                anxiety: p.baseAnxiety,
+                sleep: p.baseSleep,
+                energy: p.baseEnergy,
+              },
+            },
+            totalLogs: appState.logs.length,
+            logs: [],
+          };
+
+          const encoder = new TextEncoder();
+          for (let i = 0; i < appState.logs.length; i++) {
+            const l = appState.logs[i];
+            baseObj.logs.push({
+              ts: l.ts,
+              cat: l.category,
+              t: l.title,
+              d: l.details,
+              m: l.metrics || '',
+            });
+            if (encoder.encode(JSON.stringify(baseObj)).length > 3900) {
+              baseObj.logs.pop();
+              baseObj.truncated = true;
+              break;
+            }
+          }
+          return JSON.stringify(baseObj);
+        }
+
+        // Нативний Web Share API з передачею готового файлу .HTML
+        async function shareDoctorHtmlFile() {
+          const htmlStr = buildDoctorReportHtmlString();
+          const filename = getReportFilename();
+          const file = new File([htmlStr], filename, { type: 'text/html' });
+
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({
+                title: currentLang === 'uk' ? 'Бланк для лікаря — НЕЙРО-ОПОРА UA' : 'Doctor Report — NEURO-OPORA UA',
+                text: currentLang === 'uk' ? 'Медико-психологічна виписка саморегуляції' : 'Self-regulation clinical report',
+                files: [file],
+              });
+              return true;
+            } catch (e) {
+              return false;
+            }
+          }
+          return false;
+        }
+
+        // Головна функція відправки бланка для лікаря прямо в чат з Telegram-ботом
+        async function sendDoctorReportToBot() {
+          haptic('medium');
+          const btn = document.getElementById('btnSendDoctorToBot');
+          const span = btn.querySelector('span');
+          const endpoint = getBotApiEndpoint();
+          const isUa = currentLang === 'uk';
+
+          // 1. Якщо підключено Backend / Cloudflare Worker (працює з будь-якої кнопки запуску!)
+          if (endpoint) {
+            btn.disabled = true;
+            span.textContent = t('send_bot_sending');
+            try {
+              const res = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  initData: tg ? tg.initData : '',
+                  lang: currentLang,
+                  filename: getReportFilename(),
+                  htmlReport: buildDoctorReportHtmlString(),
+                  textReport: generatePlainTextReport(),
+                  profile: appState.profile,
+                  totalLogs: appState.logs.length,
+                }),
+              });
+
+              if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+              haptic('heavy');
+              showToast(t('send_bot_ok'));
+              if (tg && tg.showAlert) {
+                tg.showAlert(t('send_bot_ok'));
+              }
+            } catch (err) {
+              console.error('Bot API send error:', err);
+              showToast(isUa ? '⚠️ Помилка з\'єднання з сервером бота' : '⚠️ Bot server connection error');
+              document.getElementById('botSendFallbackModal').classList.remove('hidden');
+            } finally {
+              btn.disabled = false;
+              span.textContent = t('send_bot_btn');
+            }
+            return;
+          }
+
+          // 2. Якщо міні-апп відкрито через ReplyKeyboard (tg.initData порожній, доступний tg.sendData)
+          if (tg && !tg.initData && typeof tg.sendData === 'function') {
+            try {
+              const compactPayload = buildCompactSendDataPayload();
+              tg.sendData(compactPayload);
+              return;
+            } catch (e) {
+              console.warn('tg.sendData fallback:', e);
+            }
+          }
+
+          // 3. Якщо відкрито через Menu Button / Inline без бэкенда -> відкриваємо меню швидкої передачі файлу
+          document.getElementById('botSendFallbackModal').classList.remove('hidden');
         }
 
         // ===================================================================
@@ -2741,10 +2944,9 @@
         }
 
         // ===================================================================
-        // 9. ПРИВ'ЯЗКА УСІХ ПОДІЙ (100% НАДІЙНІСТЬ НА IPHONE ТА DESKTOP)
+        // 9. ПРИВ'ЯЗКА УСІХ ПОДІЙ
         // ===================================================================
         function bindAllEvents() {
-          // Перемикання мови (UA | EN)
           const doToggleLang = () => {
             haptic('selection');
             currentLang = currentLang === 'uk' ? 'en' : 'uk';
@@ -2756,12 +2958,10 @@
           document.getElementById('btnLangSwitch').addEventListener('click', doToggleLang);
           document.getElementById('btnModalLangSwitch').addEventListener('click', doToggleLang);
 
-          // Навігація по вкладках
           document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
             btn.addEventListener('click', () => switchActiveTab(btn.getAttribute('data-tab')));
           });
 
-          // Верхній банер та кнопка Картки
           document.getElementById('btnHeaderCard').addEventListener('click', () => switchActiveTab('card'));
           document.getElementById('topCardBanner').addEventListener('click', () => {
             if (!appState.profile.created) {
@@ -2776,7 +2976,6 @@
             document.getElementById('onboardingModal').classList.remove('hidden');
           });
 
-          // Модалка онбордингу
           document.getElementById('btnCloseOnboarding').addEventListener('click', () => {
             document.getElementById('onboardingModal').classList.add('hidden');
           });
@@ -2823,7 +3022,6 @@
             showToast(currentLang === 'uk' ? `✅ Картку «${callsign}» збережено` : `✅ Card «${callsign}» saved`);
           });
 
-          // Модалка екстреної допомоги
           document.getElementById('btnOpenCrisis').addEventListener('click', () => {
             haptic('medium');
             document.getElementById('crisisModal').classList.remove('hidden');
@@ -3131,7 +3329,7 @@
             showToast(currentLang === 'uk' ? '✅ Новий фінал сну закріплено' : '✅ Safe dream ending anchored');
           });
 
-          // Вкладка 4: Скринінг та Експорт виписки лікарю
+          // Вкладка 4: Скринінг, Відправка в чат боту та Експорт виписки
           [1, 2, 3, 4].forEach((n) => {
             document.getElementById(`scrSlider${n}`).addEventListener('input', evaluateScreeningBox);
           });
@@ -3146,6 +3344,24 @@
               `${sum} / 16`
             );
             showToast(currentLang === 'uk' ? '✅ Скринінг записано у картку' : '✅ Screening logged');
+          });
+
+          document.getElementById('btnSendDoctorToBot').addEventListener('click', sendDoctorReportToBot);
+          document.getElementById('btnCloseBotFallback').addEventListener('click', () => {
+            document.getElementById('botSendFallbackModal').classList.add('hidden');
+          });
+          document.getElementById('btnFallbackNativeShare').addEventListener('click', async () => {
+            const shared = await shareDoctorHtmlFile();
+            if (!shared) exportPrintableDoctorHtml();
+            document.getElementById('botSendFallbackModal').classList.add('hidden');
+          });
+          document.getElementById('btnFallbackDownloadHtml').addEventListener('click', () => {
+            exportPrintableDoctorHtml();
+            document.getElementById('botSendFallbackModal').classList.add('hidden');
+          });
+          document.getElementById('btnFallbackCopyText').addEventListener('click', () => {
+            document.getElementById('btnCopyReport').click();
+            document.getElementById('botSendFallbackModal').classList.add('hidden');
           });
 
           document.getElementById('btnDownloadDoctorHtml').addEventListener('click', exportPrintableDoctorHtml);
@@ -3188,7 +3404,6 @@
         bindAllEvents();
         refreshAllUI();
 
-        // Показуємо стартове вікно створення Особистої Картки при першому вході
         if (!appState.profile.created) {
           setTimeout(() => {
             document.getElementById('onboardingModal').classList.remove('hidden');
